@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SigmaGrade — Live Student Marks, Cutoffs &amp; CGPA Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Newsreader"', '"STIX Two Text"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #FAF9F6;
+      --bg-subtle: #F2EFE9;
+      --bg-card: #FFFFFF;
+      --bg-input: #FFFFFF;
+      --border-hairline: #E6E2D8;
+      --border-strong: #CFC9BC;
+      --text-primary: #1B1924;
+      --text-secondary: #565263;
+      --text-muted: #847F92;
+      --accent-primary: #5B4B8A;
+      --accent-primary-hover: #4A3B75;
+      --accent-primary-soft: rgba(91, 75, 138, 0.11);
+      --accent-copper: #C86D3B;
+      --accent-copper-soft: rgba(200, 109, 59, 0.12);
+      --accent-teal: #2A7B6F;
+      --accent-teal-soft: rgba(42, 123, 111, 0.12);
+      --shadow-card: 0 1px 3px rgba(27, 25, 36, 0.04), 0 6px 20px -6px rgba(91, 75, 138, 0.07);
+    }
+
+    html.dark {
+      --bg-canvas: #141413;
+      --bg-subtle: #1A1A18;
+      --bg-card: #1E1E1C;
+      --bg-input: #161615;
+      --border-hairline: #2E2D2A;
+      --border-strong: #403E3A;
+      --text-primary: #F3F1EC;
+      --text-secondary: #A9A69E;
+      --text-muted: #78756E;
+      --accent-primary: #8B7AC9;
+      --accent-primary-hover: #9C8CD6;
+      --accent-primary-soft: rgba(139, 122, 201, 0.16);
+      --accent-copper: #E08B5B;
+      --accent-copper-soft: rgba(224, 139, 91, 0.16);
+      --accent-teal: #4DB6A6;
+      --accent-teal-soft: rgba(77, 182, 166, 0.16);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .editorial-heading {
+      font-family: 'Newsreader', 'STIX Two Text', Georgia, serif;
+      letter-spacing: -0.02em;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .input-field {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-primary-soft);
+    }
+
+    .nav-pill {
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .nav-pill:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .nav-pill.active {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      transition: background-color 0.18s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      transition: background-color 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .table-row-hover:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent-primary);
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, #5B4B8A 0%, #3E3166 60%, #2A7B6F 100%);
+      box-shadow: 0 4px 12px rgba(91, 75, 138, 0.25);
+    }
+
+    html.dark .logo-badge {
+      background: linear-gradient(135deg, #7C6AB8 0%, #4E3E82 60%, #37998A 100%);
+      box-shadow: 0 4px 14px rgba(139, 122, 201, 0.22);
+    }
+
+    @keyframes pulseShift {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .target-pulse {
+      animation: pulseShift 0.45s ease-out;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+  </style>
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('sg_theme_v3');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#5B4B8A]/20">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Editorial Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- SigmaGrade Geometric SVG Emblem & Wordmark -->
+        <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="switchTab('portal')">
+          <div class="logo-badge w-10 h-10 rounded-xl flex items-center justify-center relative overflow-hidden">
+            <svg viewBox="0 0 40 40" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4 31C9.5 31 12.5 14 20 14C27.5 14 30.5 31 36 31" stroke="#4DB6A6" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+              <path d="M4 31C9.5 31 12.5 14 20 14C27.5 14 30.5 31 36 31L36 34L4 34Z" fill="#4DB6A6" fill-opacity="0.2"/>
+              <path d="M27.5 10.5H13.5L21.5 20L13.5 29.5H27.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="20" cy="14" r="2.3" fill="#E08B5B" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="editorial-heading text-xl sm:text-2xl font-medium text-[var(--text-primary)] leading-none">
+              Sigma<span class="italic text-[var(--accent-primary)]">Grade</span>
+            </h1>
+            <p class="text-[11px] text-[var(--text-muted)] mt-0.5 hidden sm:block">Live Student Marks &amp; Cutoff Portal</p>
+          </div>
+        </div>
+
+        <!-- Desktop 4-Tab Navigation -->
+        <nav class="hidden lg:flex items-center gap-1 h-full" id="desktop-nav">
+          <button onclick="switchTab('portal')" data-tab="portal" class="nav-pill active h-full px-3.5 text-xs font-medium flex items-center gap-1.5">
+            <span>Live Marks &amp; Targets</span>
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-[var(--accent-teal)]" title="Live Sync Active"></span>
+          </button>
+          <button onclick="switchTab('archive')" data-tab="archive" class="nav-pill h-full px-3.5 text-xs font-medium flex items-center gap-1.5">
+            <span>3-Year Sem Cutoffs</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">2023–26</span>
+          </button>
+          <button onclick="switchTab('cgpa')" data-tab="cgpa" class="nav-pill h-full px-3.5 text-xs font-medium flex items-center gap-1.5">
+            <span>CGPA Simulator</span>
+          </button>
+          <button onclick="switchTab('seniors')" data-tab="seniors" class="nav-pill h-full px-3.5 text-xs font-medium flex items-center gap-1.5">
+            <span>Senior Playbooks</span>
+          </button>
+        </nav>
+
+        <!-- Global Branch Selector, Live CGPA & Theme Toggle -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl surface-card">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] hidden md:inline">Branch</span>
+            <select id="global-branch-select" onchange="changeBranch(this.value)" aria-label="Select Academic Branch" class="bg-transparent font-mono text-xs font-bold text-[var(--accent-primary)] focus:outline-none cursor-pointer">
+              <option value="CSE">CSE — Computer Science</option>
+              <option value="ECE">ECE — Electronics &amp; Comm.</option>
+              <option value="ME">ME — Mechanical Eng.</option>
+              <option value="EE">EE — Electrical Eng.</option>
+              <option value="CE">CE — Civil Eng.</option>
+            </select>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl surface-subtle text-xs">
+            <span class="text-[var(--text-muted)]">CGPA</span>
+            <span id="header-cgpa" class="font-mono font-bold text-[var(--text-primary)]">0.00</span>
+          </div>
+
+          <button onclick="toggleTheme()" id="theme-toggle-btn" aria-label="Toggle Light or Dark Mode" class="p-2.5 rounded-xl surface-card hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4 hidden dark:block text-[#E08B5B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+            <svg class="w-4 h-4 block dark:hidden text-[#5B4B8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+            <span id="theme-label" class="text-xs font-medium hidden md:inline">Dark</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <nav class="flex lg:hidden items-center gap-1 overflow-x-auto pb-2 pt-1" id="mobile-nav">
+        <button onclick="switchTab('portal')" data-tab="portal" class="nav-pill active whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium">Live Marks &amp; Targets</button>
+        <button onclick="switchTab('archive')" data-tab="archive" class="nav-pill whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium">3-Year Sem Cutoffs</button>
+        <button onclick="switchTab('cgpa')" data-tab="cgpa" class="nav-pill whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium">CGPA Simulator</button>
+        <button onclick="switchTab('seniors')" data-tab="seniors" class="nav-pill whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium">Senior Playbooks</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Workspace -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+
+    <!-- ==================== TAB 1: LIVE STUDENT MARKS & TARGETS PORTAL ==================== -->
+    <section id="tab-portal" class="space-y-6">
+      <!-- Page Header + Privacy Shield Badge -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="editorial-heading text-3xl sm:text-4xl font-normal text-[var(--text-primary)]">Live Student Marks &amp; Cutoff Portal</h2>
+            <span id="portal-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-teal)] animate-pulse"></span>
+              <span id="sync-mode-label">Live Cohort Sync</span>
+            </span>
+          </div>
+          <p id="portal-subtitle" class="text-sm text-[var(--text-secondary)] mt-1.5 max-w-2xl">
+            Submit or update your evaluated marks below. Live cutoffs, your projected grade, and Endsem targets recalculate automatically—while the highest scorer remains strictly anonymous.
+          </p>
+        </div>
+
+        <!-- Privacy Shield Callout -->
+        <div class="surface-subtle rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs shrink-0">
+          <svg class="w-4 h-4 text-[var(--accent-primary)] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
+          <div>
+            <div class="font-semibold text-[var(--text-primary)]">Top-Scorer Anonymity Active</div>
+            <div class="text-[11px] text-[var(--text-muted)]">Highest &amp; top-3 handles auto-masked</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Course, Semester & Baseline Selector Bar -->
+      <div class="surface-card rounded-2xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <div class="md:col-span-3">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Semester</label>
+          <select id="portal-sem-select" onchange="onPortalSemChange()" class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
+            <option value="Sem 1">Semester 1</option>
+            <option value="Sem 2">Semester 2</option>
+            <option value="Sem 3">Semester 3</option>
+            <option value="Sem 4" selected>Semester 4 (Current)</option>
+            <option value="Sem 5">Semester 5</option>
+            <option value="Sem 6">Semester 6</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Course</label>
+          <select id="portal-course-select" onchange="onPortalCourseChange()" class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
+            <!-- Populated by JS -->
+          </select>
+        </div>
+
+        <div class="md:col-span-4">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Cutoff Calculation Baseline</label>
+          <select id="portal-baseline-select" onchange="recalculatePortal()" class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm font-medium">
+            <option value="live" selected>Live 2026 Cohort Curve (μ + kσ)</option>
+            <option value="hybrid">Hybrid (70% Live + 30% 3-Yr Avg)</option>
+            <option value="hist3yr">3-Year Historical Average (2023–25)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TWO-COLUMN INTERACTIVE WORKBENCH: Student Marks Updater (Left) + Dynamic Endsem Targets (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left (5 Cols): Submit / Update Your Marks Form -->
+        <div class="lg:col-span-5 surface-card rounded-2xl p-6 space-y-5 border-t-2 border-t-[var(--accent-primary)]">
+          <div class="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3.5">
+            <div>
+              <h3 class="font-semibold text-[var(--text-primary)] text-base">Update Your Marks</h3>
+              <p class="text-xs text-[var(--text-secondary)] mt-0.5">Updates your rank, live cutoffs &amp; required Endsem targets</p>
+            </div>
+            <span id="your-entry-status-pill" class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">Active</span>
+          </div>
+
+          <form onsubmit="handleStudentMarkSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Your Handle / Roll Alias</label>
+                <input type="text" id="portal-user-handle" maxlength="20" placeholder="e.g. 24CS1042 or Anon" class="input-field w-full rounded-xl px-3 py-2 font-mono text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">Evaluated Out Of</label>
+                <select id="portal-eval-max" onchange="onPortalEvalMaxChange()" class="input-field w-full rounded-xl px-3 py-2 font-mono text-xs font-semibold">
+                  <option value="20">20 pts (Quiz 1)</option>
+                  <option value="30">30 pts (Midsem Only)</option>
+                  <option value="50" selected>50 pts (Midsem + Quiz)</option>
+                  <option value="60">60 pts (Midsem + Labs)</option>
+                  <option value="100">100 pts (Full Course)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Component Breakdown Helper -->
+            <div class="surface-subtle rounded-xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-[var(--text-secondary)]">Your Current Evaluated Score</span>
+                <span id="portal-user-pct-display" class="font-mono font-bold text-[var(--accent-primary)]">74.0%</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <input type="number" id="portal-user-marks" step="0.5" min="0" max="100" value="37" oninput="onPortalMarksInput(this.value)" class="input-field w-24 rounded-xl px-3 py-2 font-mono text-base font-bold text-[var(--accent-primary)]" />
+                <input type="range" id="portal-user-slider" min="0" max="50" step="0.5" value="37" oninput="onPortalMarksInput(this.value)" class="flex-1 cursor-pointer" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase text-[var(--text-muted)] mb-0.5">Midsem Component</label>
+                  <input type="text" id="portal-midsem-note" placeholder="e.g. 23/30" class="input-field w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold uppercase text-[var(--text-muted)] mb-0.5">Quiz / Lab Component</label>
+                  <input type="text" id="portal-quiz-note" placeholder="e.g. 14/20" class="input-field w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="submit" class="btn-primary flex-1 py-2.5 px-4 text-xs font-semibold rounded-xl shadow-sm">
+                Publish &amp; Update Live Cutoff
+              </button>
+              <button type="button" onclick="simulatePeerWaveUpdate()" class="btn-secondary py-2.5 px-3 text-xs font-medium rounded-xl" title="Simulate batchmates updating their scores right now">
+                Simulate Peer Updates
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Cohort Stat Strip -->
+          <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-[var(--border-hairline)] text-center">
+            <div class="surface-subtle rounded-xl p-2.5">
+              <div class="text-[10px] uppercase font-semibold text-[var(--text-muted)]">Live Mean (μ)</div>
+              <div id="portal-live-mean" class="font-mono text-sm font-bold text-[var(--text-primary)] mt-0.5">0.0%</div>
+            </div>
+            <div class="surface-subtle rounded-xl p-2.5">
+              <div class="text-[10px] uppercase font-semibold text-[var(--text-muted)]">Std Dev (σ)</div>
+              <div id="portal-live-sd" class="font-mono text-sm font-bold text-[var(--accent-primary)] mt-0.5">0.0</div>
+            </div>
+            <div class="surface-subtle rounded-xl p-2.5">
+              <div class="text-[10px] uppercase font-semibold text-[var(--text-muted)]">Anonymous High</div>
+              <div id="portal-anon-highest" class="font-mono text-sm font-bold text-[var(--accent-teal)] mt-0.5">0.0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (7 Cols): Live Projected Grade & Auto-Updating Endsem Targets -->
+        <div class="lg:col-span-7 surface-card rounded-2xl p-6 flex flex-col justify-between space-y-5 border-t-2 border-t-[var(--accent-teal)]">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3.5">
+              <div>
+                <h3 class="font-semibold text-[var(--text-primary)] text-base">Live Projected Grade &amp; Changed Endsem Targets</h3>
+                <p id="target-card-subtitle" class="text-xs text-[var(--text-secondary)] mt-0.5">Automatically recalculates as your marks or cohort cutoffs shift</p>
+              </div>
+              <span id="cutoff-shift-indicator" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--accent-copper-soft)] text-[var(--accent-copper)]">
+                Baseline: 0.0%
+              </span>
+            </div>
+
+            <!-- 3 Summary KPIs: Live Grade, Branch Rank, Percentile -->
+            <div class="grid grid-cols-3 gap-3 mt-4">
+              <div class="surface-subtle rounded-xl p-3.5">
+                <div class="text-[11px] font-semibold uppercase text-[var(--text-muted)]">Projected Grade</div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span id="portal-projected-grade" class="font-mono text-3xl font-bold text-[var(--accent-primary)]">A</span>
+                  <span id="portal-grade-points" class="font-mono text-xs text-[var(--text-secondary)]">(9 pts)</span>
+                </div>
+                <div id="portal-grade-vs-3yr" class="text-[11px] text-[var(--text-muted)] mt-1">3-Yr Avg Grade: A</div>
+              </div>
+
+              <div class="surface-subtle rounded-xl p-3.5">
+                <div class="text-[11px] font-semibold uppercase text-[var(--text-muted)]">Branch Rank</div>
+                <div class="mt-1 flex items-baseline gap-1.5">
+                  <span id="portal-live-rank" class="font-mono text-3xl font-bold text-[var(--text-primary)]">#1</span>
+                  <span id="portal-live-cohort-size" class="font-mono text-xs text-[var(--text-muted)]">/ 48</span>
+                </div>
+                <div id="portal-ahead-text" class="text-[11px] text-[var(--text-muted)] mt-1">0 peers ahead</div>
+              </div>
+
+              <div class="surface-subtle rounded-xl p-3.5">
+                <div class="text-[11px] font-semibold uppercase text-[var(--text-muted)]">Percentile</div>
+                <div class="mt-1 flex items-baseline gap-1.5">
+                  <span id="portal-live-percentile" class="font-mono text-3xl font-bold text-[var(--accent-teal)]">0.0%</span>
+                </div>
+                <div id="portal-top-pct-badge" class="text-[11px] font-mono text-[var(--accent-teal)] mt-1">Top 10%</div>
+              </div>
+            </div>
+
+            <!-- Dynamic Endsem Target Cards (A+, A, B+, B) -->
+            <div class="mt-5">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Updated Marks Needed in Remaining <span id="remaining-weight-label">50</span> pts (Endsem)</span>
+                <span class="font-mono text-[11px] text-[var(--text-muted)]">Live Cutoff vs 3-Yr Avg</span>
+              </div>
+              <div id="dynamic-targets-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Live Cutoff Strip -->
+          <div class="pt-3 border-t border-[var(--border-hairline)]">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Current Active Cutoffs (Out of 100)</div>
+            <div id="portal-active-cutoffs-strip" class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Gaussian Curve + Anonymous Cohort Ledger -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- SVG Cohort Bell Curve (7 Cols) -->
+        <div class="lg:col-span-7 surface-card rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="bell-chart-title" class="font-semibold text-[var(--text-primary)] text-base">Live Cohort Distribution &amp; Cutoff Thresholds</h3>
+              <p id="bell-chart-subtitle" class="font-mono text-xs text-[var(--text-secondary)] mt-0.5">Normalized 100-pt scale • Highest scorer masked</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-medium">
+              <span class="inline-flex items-center gap-1.5 text-[var(--accent-copper)]">
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent-copper)]"></span> You
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-[var(--accent-teal)]">
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent-teal)]"></span> Anon Topper
+              </span>
+            </div>
+          </div>
+
+          <div class="w-full rounded-2xl surface-subtle p-3 sm:p-4 overflow-hidden">
+            <svg id="portal-bell-svg" viewBox="0 0 720 265" class="w-full h-auto block select-none">
+              <!-- Rendered dynamically by JS -->
+            </svg>
+          </div>
+        </div>
+
+        <!-- Anonymous Live Cohort Ledger (5 Cols) -->
+        <div class="lg:col-span-5 surface-card rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+              <div>
+                <h3 id="ledger-title" class="font-semibold text-[var(--text-primary)] text-sm">Live Branch Marks Feed</h3>
+                <p class="text-[11px] text-[var(--text-muted)]">Top 3 &amp; highest scorer automatically masked as Anonymous</p>
+              </div>
+              <span id="ledger-count-pill" class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">0 entries</span>
+            </div>
+
+            <div id="portal-cohort-ledger" class="max-h-64 overflow-y-auto space-y-2 mt-3 pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+            <span>Privacy Rule: Highest score handle is never displayed</span>
+            <span class="font-mono text-[var(--accent-teal)]">Shield ON</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PAST 3 YEARS × EACH SEMESTER CUTOFFS ==================== -->
+    <section id="tab-archive" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="editorial-heading text-3xl sm:text-4xl font-normal text-[var(--text-primary)]">Past 3 Years &times; Semester Cutoffs</h2>
+            <span id="archive-branch-pill" class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">CSE Archive</span>
+          </div>
+          <p class="text-sm text-[var(--text-secondary)] mt-1.5 max-w-2xl">
+            Complete historical grade cutoff matrix across <strong>2023</strong>, <strong>2024</strong>, and <strong>2025</strong> for every semester (Sem 1–Sem 6), benchmarked against your <strong>Live 2026</strong> cohort curve.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold uppercase text-[var(--text-muted)]">Semester:</label>
+          <select id="archive-sem-filter" onchange="renderArchiveTab()" class="input-field rounded-xl px-3.5 py-2 text-xs font-semibold">
+            <option value="ALL">All Semesters (Sem 1–6)</option>
+            <option value="Sem 1">Semester 1</option>
+            <option value="Sem 2">Semester 2</option>
+            <option value="Sem 3">Semester 3</option>
+            <option value="Sem 4">Semester 4</option>
+            <option value="Sem 5">Semester 5</option>
+            <option value="Sem 6">Semester 6</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 3-Year Trend Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="archive-summary-cards">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Detailed 3-Year × Semester Cutoff Cards -->
+      <div id="archive-courses-container" class="space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CGPA & SGPA SIMULATOR ==================== -->
+    <section id="tab-cgpa" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="editorial-heading text-3xl sm:text-4xl font-normal text-[var(--text-primary)]">CGPA &amp; SGPA What-If Simulator</h2>
+            <span id="cgpa-branch-pill" class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">CSE Curriculum</span>
+          </div>
+          <p class="text-sm text-[var(--text-secondary)] mt-1.5 max-w-2xl">
+            Ongoing courses automatically sync their projected grade from your live portal marks—or override any dropdown below to test scenarios.
+          </p>
+        </div>
+        <button onclick="openAddCourseModal()" class="btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl shadow-sm">
+          <span>+ Add Course</span>
+        </button>
+      </div>
+
+      <!-- 4 CGPA KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="surface-card rounded-2xl p-5 border-t-2 border-t-[var(--accent-primary)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Projected CGPA</span>
+            <span id="kpi-cgpa-delta" class="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">+0.00</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="kpi-projected-cgpa" class="font-mono text-3xl font-bold text-[var(--text-primary)]">0.00</span>
+            <span class="text-xs font-mono text-[var(--text-muted)]">/ 10.0</span>
+          </div>
+          <p class="text-xs text-[var(--text-secondary)] mt-1.5">Completed + live ongoing grades</p>
+        </div>
+
+        <div class="surface-card rounded-2xl p-5 border-t-2 border-t-[var(--accent-copper)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Current Sem SGPA</span>
+            <span id="kpi-ongoing-credits" class="font-mono text-xs text-[var(--text-secondary)]">0 cr</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="kpi-current-sgpa" class="font-mono text-3xl font-bold text-[var(--accent-copper)]">0.00</span>
+            <span class="text-xs font-mono text-[var(--text-muted)]">Sem 4</span>
+          </div>
+          <p class="text-xs text-[var(--text-secondary)] mt-1.5">Linked to live cutoff projections</p>
+        </div>
+
+        <div class="surface-card rounded-2xl p-5 border-t-2 border-t-[var(--accent-teal)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Completed CGPA</span>
+            <span id="kpi-completed-credits" class="font-mono text-xs text-[var(--text-secondary)]">0 cr</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="kpi-completed-cgpa" class="font-mono text-3xl font-bold text-[var(--accent-teal)]">0.00</span>
+            <span class="text-xs text-[var(--text-muted)]">locked</span>
+          </div>
+          <p class="text-xs text-[var(--text-secondary)] mt-1.5">Sem 1–3 transcript average</p>
+        </div>
+
+        <div class="surface-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Total Credits</span>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">10-Pt Scale</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="kpi-total-credits" class="font-mono text-3xl font-bold text-[var(--text-primary)]">0</span>
+            <span class="text-xs text-[var(--text-muted)]">credits</span>
+          </div>
+          <p class="text-xs text-[var(--text-secondary)] mt-1.5">Across all tracked semesters</p>
+        </div>
+      </div>
+
+      <!-- Coursework Table -->
+      <div class="surface-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--bg-subtle)]/60">
+          <div class="flex items-center gap-1.5 flex-wrap" id="semester-filter-pills">
+            <!-- Populated by JS -->
+          </div>
+          <button onclick="syncCoursesWithLivePortal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--accent-primary)]">
+            Sync Ongoing Grades from Live Portal
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border-hairline)] text-[11px] uppercase tracking-wider text-[var(--text-muted)] bg-[var(--bg-subtle)]/40">
+                <th class="py-3.5 px-5 font-semibold">Course</th>
+                <th class="py-3.5 px-4 font-semibold">Semester</th>
+                <th class="py-3.5 px-4 font-semibold text-center">Credits</th>
+                <th class="py-3.5 px-4 font-semibold">Status</th>
+                <th class="py-3.5 px-4 font-semibold">Evaluated Marks</th>
+                <th class="py-3.5 px-4 font-semibold">Grade / Target</th>
+                <th class="py-3.5 px-5 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="courses-table-body" class="divide-y divide-[var(--border-hairline)] text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Clean SVG Trajectory Chart -->
+      <div class="surface-card rounded-2xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-semibold text-[var(--text-primary)] text-base">Semester SGPA &amp; Cumulative CGPA Trajectory</h3>
+            <p class="text-xs text-[var(--text-secondary)] mt-0.5">Term SGPA bars with cumulative CGPA trendline</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5 text-[var(--accent-teal)]">
+              <span class="w-2.5 h-2.5 rounded-xs bg-[var(--accent-teal)]"></span> Completed SGPA
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-[var(--accent-primary)]">
+              <span class="w-2.5 h-2.5 rounded-xs bg-[var(--accent-primary)]"></span> Ongoing Sem 4
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-[var(--accent-copper)]">
+              <span class="w-3 h-0.5 bg-[var(--accent-copper)]"></span> Cumulative CGPA
+            </span>
+          </div>
+        </div>
+        <div class="w-full rounded-xl surface-subtle p-3 sm:p-4 overflow-hidden">
+          <svg id="sgpa-trajectory-svg" viewBox="0 0 760 220" class="w-full h-auto block select-none">
+            <!-- Rendered by JS -->
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SENIOR PLAYBOOKS ==================== -->
+    <section id="tab-seniors" class="hidden space-y-6">
+      <div class="border-b border-[var(--border-hairline)] pb-5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="editorial-heading text-3xl sm:text-4xl font-normal text-[var(--text-primary)]">Senior Playbooks &amp; Curve Insights</h2>
+          <span id="seniors-branch-pill" class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">CSE Seniors</span>
+        </div>
+        <p class="text-sm text-[var(--text-secondary)] mt-1.5 max-w-2xl">
+          Exam strategies, professor grading tendencies, and high-yield topics shared by upperclassmen in your branch.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="surface-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1">
+              <label class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] shrink-0">Filter Course:</label>
+              <select id="tips-course-filter" onchange="renderSeniorTips()" class="input-field w-full sm:w-72 rounded-xl px-3.5 py-2 text-sm font-medium">
+                <option value="ALL">All Branch Courses</option>
+              </select>
+            </div>
+            <span id="tips-count-badge" class="font-mono text-xs font-semibold px-3 py-1 rounded-md bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">0 Playbooks</span>
+          </div>
+
+          <div id="senior-tips-list" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <form onsubmit="submitSeniorTip(event)" class="surface-card rounded-2xl p-6 space-y-4 sticky top-24">
+            <h3 class="font-semibold text-[var(--text-primary)] text-base border-b border-[var(--border-hairline)] pb-3">Share Course Playbook</h3>
+
+            <div>
+              <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Course</label>
+              <select id="tip-form-course" required class="input-field w-full rounded-xl px-3 py-2 text-sm font-medium">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Senior / Batch</label>
+                <input type="text" id="tip-form-author" required placeholder="e.g. Rohan ('25)" class="input-field w-full rounded-xl px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Grade Earned</label>
+                <select id="tip-form-grade" class="input-field w-full rounded-xl px-3 py-2 font-mono text-sm font-semibold">
+                  <option value="A+">A+</option>
+                  <option value="A" selected>A</option>
+                  <option value="B+">B+</option>
+                  <option value="B">B</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Curve Style</label>
+                <select id="tip-form-tag" class="input-field w-full rounded-xl px-3 py-2 text-xs font-medium">
+                  <option value="Lenient Curve">Lenient Curve</option>
+                  <option value="Strict Relative">Strict Relative</option>
+                  <option value="High Scoring Labs">High Scoring Labs</option>
+                  <option value="Conceptual Endsem">Conceptual Endsem</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Difficulty</label>
+                <select id="tip-form-difficulty" class="input-field w-full rounded-xl px-3 py-2 text-xs font-medium">
+                  <option value="2">2/5 — Manageable</option>
+                  <option value="3" selected>3/5 — Moderate</option>
+                  <option value="4">4/5 — Challenging</option>
+                  <option value="5">5/5 — Intensive</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Strategy &amp; Exam Advice</label>
+              <textarea id="tip-form-text" rows="4" required placeholder="Share tutorial weightage, scoring rubrics, or key Endsem topics..." class="input-field w-full rounded-xl p-3 text-sm"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-2.5 text-xs font-semibold rounded-xl">
+              Publish Playbook
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clean Editorial Footer -->
+  <footer class="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-[var(--text-primary)]">SigmaGrade</span>
+        <span>•</span>
+        <span id="footer-branch-summary">Live Student Marks &amp; 3-Year Cutoff Portal (CSE)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="font-mono">Highest Scorer Strictly Anonymous</span>
+        <button onclick="resetBranchPortalData()" class="font-medium text-[var(--accent-primary)] hover:underline">Reset Branch Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: ADD / EDIT COURSE ==================== -->
+  <div id="course-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+        <h3 id="course-modal-title" class="editorial-heading text-xl font-medium text-[var(--text-primary)]">Add Course</h3>
+        <button onclick="closeAddCourseModal()" class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">✕</button>
+      </div>
+
+      <form onsubmit="saveStudentCourse(event)" class="space-y-4">
+        <input type="hidden" id="edit-course-id" />
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Code</label>
+            <input type="text" id="form-course-code" required placeholder="CS401" class="input-field w-full rounded-xl px-3 py-2 font-mono text-sm uppercase font-semibold" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Course Title</label>
+            <input type="text" id="form-course-name" required placeholder="Machine Learning" class="input-field w-full rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Semester</label>
+            <select id="form-course-sem" class="input-field w-full rounded-xl px-3 py-2 text-sm">
+              <option value="Sem 1">Sem 1</option>
+              <option value="Sem 2">Sem 2</option>
+              <option value="Sem 3">Sem 3</option>
+              <option value="Sem 4" selected>Sem 4 (Current)</option>
+              <option value="Sem 5">Sem 5</option>
+              <option value="Sem 6">Sem 6</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Credits</label>
+            <input type="number" id="form-course-credits" required min="1" max="10" step="0.5" value="4" class="input-field w-full rounded-xl px-3 py-2 font-mono text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Status</label>
+            <select id="form-course-status" class="input-field w-full rounded-xl px-3 py-2 text-sm">
+              <option value="ongoing">Ongoing (Live)</option>
+              <option value="completed">Completed (Final)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Grade / Target</label>
+            <select id="form-course-grade" class="input-field w-full rounded-xl px-3 py-2 font-mono text-sm font-bold text-[var(--accent-primary)]">
+              <option value="A+">A+</option>
+              <option value="A" selected>A</option>
+              <option value="B+">B+</option>
+              <option value="B">B</option>
+              <option value="C+">C+</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="F">F</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[var(--text-muted)] uppercase mb-1">Evaluated Marks (Optional)</label>
+          <input type="text" id="form-course-marks" placeholder="e.g. 37 / 50 (Mid+Quiz)" class="input-field w-full rounded-xl px-3 py-2 font-mono text-sm" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAddCourseModal()" class="btn-secondary px-4 py-2 text-xs font-semibold rounded-xl">Cancel</button>
+          <button type="submit" class="btn-primary px-5 py-2 text-xs font-semibold rounded-xl">Save Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE REAL-TIME SYNC MODULE (WITH AUTOMATIC FALLBACK) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.SigmaCloudSync = {
+      enabled: false,
+      user: null,
+      db: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'sigmagrade-campus-portal',
+      unsub: null,
+
+      async init() {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+          const firebaseConfig = JSON.parse(__firebase_config);
+          if (!firebaseConfig || !firebaseConfig.apiKey) return;
+
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          this.db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            this.user = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            this.user = cred.user;
+          }
+
+          if (this.user) {
+            this.enabled = true;
+            const label = document.getElementById('sync-mode-label');
+            if (label) label.textContent = 'Cloud Live Sync';
+            this.subscribeToActiveBranch();
+          }
+        } catch (err) {
+          this.enabled = false;
+        }
+      },
+
+      subscribeToActiveBranch() {
+        if (!this.enabled || !this.user || !this.db) return;
+        if (this.unsub) this.unsub();
+
+        const branchCode = window.getActiveBranchCode ? window.getActiveBranchCode() : 'CSE';
+        const colRef = collection(this.db, 'artifacts', this.appId, 'public', 'data', `portal_marks_${branchCode}`);
+
+        this.unsub = onSnapshot(colRef, (snapshot) => {
+          const cloudEntries = [];
+          snapshot.forEach((docSnap) => {
+            cloudEntries.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          if (cloudEntries.length > 0 && window.mergeCloudEntries) {
+            window.mergeCloudEntries(branchCode, cloudEntries);
+          }
+        }, () => {});
+      },
+
+      async pushStudentMark(branchCode, courseCode, entry) {
+        if (!this.enabled || !this.user || !this.db) return;
+        try {
+          const docRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `portal_marks_${branchCode}`, `${courseCode}_${entry.sessionId}`);
+          await setDoc(docRef, {
+            courseCode,
+            sessionId: entry.sessionId,
+            handle: entry.handle,
+            marks: entry.marks,
+            maxMarks: entry.maxMarks,
+            note: entry.note,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {}
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.SigmaCloudSync.init();
+    });
+  </script>
+
+  <!-- ==================== MAIN APPLICATION LOGIC ==================== -->
+  <script>
+    const GRADE_SCALE = { 'A+': 10, 'A': 9, 'B+': 8, 'B': 7, 'C+': 6, 'C': 5, 'D': 4, 'F': 0 };
+
+    const BRANCH_META = {
+      CSE: { code: 'CSE', fullName: 'Computer Science & Engineering', rollPrefix: '24CS' },
+      ECE: { code: 'ECE', fullName: 'Electronics & Communication Eng.', rollPrefix: '24EC' },
+      ME:  { code: 'ME',  fullName: 'Mechanical Engineering',           rollPrefix: '24ME' },
+      EE:  { code: 'EE',  fullName: 'Electrical Engineering',           rollPrefix: '24EE' },
+      CE:  { code: 'CE',  fullName: 'Civil Engineering',                rollPrefix: '24CE' }
+    };
+
+    // Unique browser session ID so updating your own marks updates your existing entry rather than duplicating
+    const MY_SESSION_ID = localStorage.getItem('sg_student_session_v3') || (() => {
+      const id = 'stu_' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('sg_student_session_v3', id);
+      return id;
+    })();
+
+    // Deterministic branch-scoped cohort seed generator (with realistic Midsem + Quiz splits)
+    function createBranchCohort(rollPrefix, count, mean50, sd50) {
+      const entries = [];
+      for (let i = 1; i <= count; i++) {
+        const u1 = ((i * 37) % 97 + 1) / 98;
+        const u2 = ((i * 53) % 89 + 1) / 90;
+        const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        let marks = Math.round((mean50 + z * sd50) * 2) / 2;
+        marks = Math.max(15, Math.min(49.0, marks));
+        const mid = Math.min(30, Math.max(8, Math.round(marks * 0.62 * 2) / 2));
+        const quiz = Math.min(20, Math.max(4, Math.round((marks - mid) * 2) / 2));
+        const rollNum = String(1000 + i * 2).padStart(4, '0');
+        entries.push({
+          sessionId: `seed_${rollPrefix}_${i}`,
+          handle: `${rollPrefix}${rollNum}`,
+          marks,
+          maxMarks: 50,
+          note: `Mid ${mid}/30 + Quiz ${quiz}/20`,
+          updatedAt: Date.now() - i * 60000
+        });
+      }
+      return entries;
+    }
+
+    // Complete 3-Year (2023, 2024, 2025) × Each Semester (Sem 1–6) Historical Cutoffs per Branch
+    function buildBranchPortalData() {
+      const makeCourse = (sem, code, name, prof, credits, y23, y24, y25, rollPrefix, count, mean50, sd50) => {
+        const avg3Yr = {};
+        ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D'].forEach(g => {
+          avg3Yr[g] = Math.round(((y23[g] + y24[g] + y25[g]) / 3) * 10) / 10;
+        });
+        return {
+          sem,
+          code,
+          name,
+          prof,
+          credits,
+          history: { '2023': y23, '2024': y24, '2025': y25 },
+          avg3Yr,
+          entries: createBranchCohort(rollPrefix, count, mean50, sd50)
+        };
+      };
+
+      return {
+        CSE: {
+          catalog: [
+            makeCourse('Sem 1', 'CS101', 'Programming & Data Structures', 'Prof. M. Chatterjee', 4,
+              { 'A+': 86, 'A': 77, 'B+': 68, 'B': 59, 'C+': 51, 'C': 43, 'D': 35 },
+              { 'A+': 87, 'A': 78, 'B+': 69, 'B': 60, 'C+': 52, 'C': 44, 'D': 36 },
+              { 'A+': 88, 'A': 79, 'B+': 70, 'B': 61, 'C+': 53, 'C': 45, 'D': 36 },
+              '24CS', 48, 33.4, 6.9),
+            makeCourse('Sem 2', 'CS104', 'Discrete Structures & Logic', 'Prof. K. Verma', 4,
+              { 'A+': 83, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              '24CS', 48, 32.1, 7.1),
+            makeCourse('Sem 3', 'CS202', 'Computer Organization & Arch', 'Prof. S. Nair', 4,
+              { 'A+': 80, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 38, 'D': 31 },
+              { 'A+': 81, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 39, 'D': 32 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              '24CS', 48, 30.8, 7.3),
+            makeCourse('Sem 4', 'CS201', 'Design & Analysis of Algorithms', 'Prof. A. Deshmukh', 4,
+              { 'A+': 82, 'A': 73, 'B+': 64, 'B': 55, 'C+': 47, 'C': 39, 'D': 32 },
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              '24CS', 48, 31.6, 7.2),
+            makeCourse('Sem 4', 'CS204', 'Operating Systems', 'Prof. K. Verma', 4,
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              { 'A+': 86, 'A': 77, 'B+': 68, 'B': 59, 'C+': 51, 'C': 43, 'D': 35 },
+              { 'A+': 87, 'A': 78, 'B+': 69, 'B': 60, 'C+': 52, 'C': 44, 'D': 36 },
+              '24CS', 48, 33.2, 6.8),
+            makeCourse('Sem 4', 'CS301', 'Database Management Systems', 'Prof. N. Raghavan', 4,
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 33 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              { 'A+': 86, 'A': 77, 'B+': 68, 'B': 59, 'C+': 51, 'C': 43, 'D': 35 },
+              '24CS', 48, 32.0, 7.0),
+            makeCourse('Sem 5', 'CS305', 'Computer Networks', 'Prof. P. Kulkarni', 4,
+              { 'A+': 81, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              { 'A+': 83, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              { 'A+': 82, 'A': 73, 'B+': 64, 'B': 55, 'C+': 47, 'C': 39, 'D': 32 },
+              '24CS', 46, 31.0, 7.2),
+            makeCourse('Sem 6', 'CS310', 'Machine Learning & Statistical AI', 'Prof. R. Subramanian', 4,
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              { 'A+': 86, 'A': 77, 'B+': 68, 'B': 59, 'C+': 51, 'C': 43, 'D': 35 },
+              { 'A+': 88, 'A': 79, 'B+': 70, 'B': 61, 'C+': 53, 'C': 45, 'D': 36 },
+              '24CS', 46, 33.5, 6.9)
+          ],
+          transcript: [
+            { id: 'cse_t1', code: 'CS101', name: 'Programming & Data Structures', sem: 'Sem 1', credits: 4, status: 'completed', grade: 'A+', marks: '89 / 100' },
+            { id: 'cse_t2', code: 'MA102', name: 'Linear Algebra & Calculus', sem: 'Sem 1', credits: 4, status: 'completed', grade: 'A', marks: '78 / 100' },
+            { id: 'cse_t3', code: 'CS104', name: 'Discrete Structures & Logic', sem: 'Sem 2', credits: 4, status: 'completed', grade: 'A', marks: '80 / 100' },
+            { id: 'cse_t4', code: 'CS202', name: 'Computer Organization & Arch', sem: 'Sem 3', credits: 4, status: 'completed', grade: 'B+', marks: '70 / 100' },
+            { id: 'cse_t5', code: 'CS201', name: 'Design & Analysis of Algorithms', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'A', marks: '37.0 / 50' },
+            { id: 'cse_t6', code: 'CS204', name: 'Operating Systems', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'A+', marks: '41.5 / 50' },
+            { id: 'cse_t7', code: 'CS301', name: 'Database Management Systems', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'A', marks: '36.5 / 50' }
+          ],
+          tips: [
+            { id: 'tip_cse1', courseCode: 'CS201', author: 'Rohan Mehta (CSE ’25)', grade: 'A+', tag: 'Strict Relative', difficulty: 4, upvotes: 42, text: 'Dynamic Programming, Network Flow, and Amortized Analysis make up 60% of the Endsem. Solve Tutorial Sheets 5–8 twice—two direct variations reappear.' },
+            { id: 'tip_cse2', courseCode: 'CS204', author: 'Ananya Iyer (CSE ’25)', grade: 'A+', tag: 'High Scoring Labs', difficulty: 3, upvotes: 35, text: 'xv6 kernel lab assignments carry 25% weightage. Scoring 23+/25 in labs provides a huge buffer against Endsem cutoff shifts.' }
+          ]
+        },
+        ECE: {
+          catalog: [
+            makeCourse('Sem 1', 'EC101', 'Network Theory & Basic Electronics', 'Prof. S. Nair', 4,
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              { 'A+': 80, 'A': 70, 'B+': 61, 'B': 52, 'C+': 44, 'C': 36, 'D': 29 },
+              '24EC', 45, 30.2, 7.4),
+            makeCourse('Sem 2', 'EC104', 'Digital Logic Design', 'Prof. M. Joshi', 4,
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 35 },
+              { 'A+': 83, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              '24EC', 45, 32.0, 7.0),
+            makeCourse('Sem 3', 'EC202', 'Electromagnetic Fields & Waves', 'Prof. D. Chatterjee', 4,
+              { 'A+': 78, 'A': 68, 'B+': 59, 'B': 50, 'C+': 42, 'C': 35, 'D': 28 },
+              { 'A+': 79, 'A': 69, 'B+': 60, 'B': 51, 'C+': 43, 'C': 36, 'D': 29 },
+              { 'A+': 77, 'A': 67, 'B+': 58, 'B': 49, 'C+': 41, 'C': 34, 'D': 27 },
+              '24EC', 45, 28.4, 7.9),
+            makeCourse('Sem 4', 'EC201', 'Signals & Systems', 'Prof. S. Nair', 4,
+              { 'A+': 80, 'A': 70, 'B+': 61, 'B': 52, 'C+': 44, 'C': 36, 'D': 29 },
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              '24EC', 45, 29.4, 7.6),
+            makeCourse('Sem 4', 'EC204', 'Analog Electronic Circuits', 'Prof. V. Kulkarni', 4,
+              { 'A+': 77, 'A': 67, 'B+': 57, 'B': 48, 'C+': 40, 'C': 33, 'D': 26 },
+              { 'A+': 78, 'A': 68, 'B+': 58, 'B': 49, 'C+': 41, 'C': 34, 'D': 27 },
+              { 'A+': 79, 'A': 69, 'B+': 59, 'B': 50, 'C+': 42, 'C': 35, 'D': 28 },
+              '24EC', 45, 27.2, 8.1),
+            makeCourse('Sem 5', 'EC302', 'Digital Communication', 'Prof. D. Chatterjee', 4,
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              { 'A+': 83, 'A': 73, 'B+': 64, 'B': 55, 'C+': 47, 'C': 39, 'D': 32 },
+              '24EC', 44, 30.1, 7.4),
+            makeCourse('Sem 6', 'EC312', 'VLSI Design & CMOS Circuits', 'Prof. M. Joshi', 4,
+              { 'A+': 83, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              '24EC', 44, 31.8, 7.1)
+          ],
+          transcript: [
+            { id: 'ece_t1', code: 'EC101', name: 'Network Theory & Basic Electronics', sem: 'Sem 1', credits: 4, status: 'completed', grade: 'A', marks: '79 / 100' },
+            { id: 'ece_t2', code: 'EC104', name: 'Digital Logic Design', sem: 'Sem 2', credits: 4, status: 'completed', grade: 'A', marks: '81 / 100' },
+            { id: 'ece_t3', code: 'EC202', name: 'Electromagnetic Fields & Waves', sem: 'Sem 3', credits: 4, status: 'completed', grade: 'B+', marks: '67 / 100' },
+            { id: 'ece_t4', code: 'EC201', name: 'Signals & Systems', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'A', marks: '36.5 / 50' },
+            { id: 'ece_t5', code: 'EC204', name: 'Analog Electronic Circuits', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'B+', marks: '31.5 / 50' }
+          ],
+          tips: [
+            { id: 'tip_ece1', courseCode: 'EC201', author: 'Karthik Menon (ECE ’25)', grade: 'A+', tag: 'Conceptual Endsem', difficulty: 4, upvotes: 34, text: 'Master Z-Transform ROC properties and DTFT duality theorems from Oppenheim. Pole-zero sketches fetch full step marks.' }
+          ]
+        },
+        ME: {
+          catalog: [
+            makeCourse('Sem 1', 'ME101', 'Engineering Mechanics', 'Prof. R. Deshpande', 4,
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              { 'A+': 80, 'A': 70, 'B+': 61, 'B': 52, 'C+': 44, 'C': 36, 'D': 29 },
+              '24ME', 44, 30.0, 7.3),
+            makeCourse('Sem 2', 'ME104', 'Strength of Materials', 'Prof. A. Tiwari', 4,
+              { 'A+': 83, 'A': 73, 'B+': 64, 'B': 55, 'C+': 47, 'C': 39, 'D': 32 },
+              { 'A+': 84, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              '24ME', 44, 31.2, 7.1),
+            makeCourse('Sem 3', 'ME202', 'Kinematics of Machinery', 'Prof. S. Krishnan', 4,
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              { 'A+': 83, 'A': 73, 'B+': 64, 'B': 55, 'C+': 47, 'C': 39, 'D': 32 },
+              { 'A+': 84, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              '24ME', 44, 31.0, 7.2),
+            makeCourse('Sem 4', 'ME201', 'Applied Thermodynamics', 'Prof. R. Deshpande', 4,
+              { 'A+': 79, 'A': 69, 'B+': 60, 'B': 51, 'C+': 43, 'C': 35, 'D': 28 },
+              { 'A+': 80, 'A': 70, 'B+': 61, 'B': 52, 'C+': 44, 'C': 36, 'D': 29 },
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              '24ME', 44, 28.8, 7.5),
+            makeCourse('Sem 4', 'ME204', 'Fluid Mechanics', 'Prof. H. Bansal', 4,
+              { 'A+': 78, 'A': 68, 'B+': 58, 'B': 49, 'C+': 41, 'C': 34, 'D': 27 },
+              { 'A+': 79, 'A': 69, 'B+': 59, 'B': 50, 'C+': 42, 'C': 35, 'D': 28 },
+              { 'A+': 80, 'A': 70, 'B+': 60, 'B': 51, 'C+': 43, 'C': 36, 'D': 29 },
+              '24ME', 44, 27.9, 7.8),
+            makeCourse('Sem 5', 'ME301', 'Heat & Mass Transfer', 'Prof. S. Krishnan', 4,
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              { 'A+': 83, 'A': 73, 'B+': 64, 'B': 55, 'C+': 47, 'C': 39, 'D': 32 },
+              { 'A+': 84, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              '24ME', 43, 30.5, 7.1),
+            makeCourse('Sem 6', 'ME310', 'Machine Design & CAD', 'Prof. A. Tiwari', 4,
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 35 },
+              { 'A+': 86, 'A': 77, 'B+': 68, 'B': 59, 'C+': 51, 'C': 43, 'D': 35 },
+              '24ME', 43, 32.4, 6.8)
+          ],
+          transcript: [
+            { id: 'me_t1', code: 'ME101', name: 'Engineering Mechanics', sem: 'Sem 1', credits: 4, status: 'completed', grade: 'A', marks: '77 / 100' },
+            { id: 'me_t2', code: 'ME104', name: 'Strength of Materials', sem: 'Sem 2', credits: 4, status: 'completed', grade: 'A', marks: '80 / 100' },
+            { id: 'me_t3', code: 'ME202', name: 'Kinematics of Machinery', sem: 'Sem 3', credits: 4, status: 'completed', grade: 'A+', marks: '85 / 100' },
+            { id: 'me_t4', code: 'ME201', name: 'Applied Thermodynamics', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'A', marks: '36.0 / 50' },
+            { id: 'me_t5', code: 'ME204', name: 'Fluid Mechanics', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'B+', marks: '31.5 / 50' }
+          ],
+          tips: [
+            { id: 'tip_me1', courseCode: 'ME201', author: 'Aditya Kulkarni (ME ’25)', grade: 'A', tag: 'Conceptual Endsem', difficulty: 4, upvotes: 27, text: 'Rankine cycle with reheat and regeneration using Steam Tables carries 25 marks in the Endsem.' }
+          ]
+        },
+        EE: {
+          catalog: [
+            makeCourse('Sem 1', 'EE101', 'Circuit Theory & Networks', 'Prof. P. Sen', 4,
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              { 'A+': 83, 'A': 73, 'B+': 64, 'B': 55, 'C+': 47, 'C': 39, 'D': 32 },
+              '24EE', 42, 30.4, 7.2),
+            makeCourse('Sem 2', 'EE104', 'Electrical Measurements', 'Prof. S. Mukherjee', 4,
+              { 'A+': 83, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              '24EE', 42, 31.8, 7.0),
+            makeCourse('Sem 3', 'EE202', 'Electromechanical Energy Conv.', 'Prof. S. Mukherjee', 4,
+              { 'A+': 80, 'A': 70, 'B+': 61, 'B': 52, 'C+': 44, 'C': 36, 'D': 29 },
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              '24EE', 42, 30.1, 7.3),
+            makeCourse('Sem 4', 'EE201', 'Power Systems Analysis', 'Prof. P. Sen', 4,
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              { 'A+': 83, 'A': 73, 'B+': 64, 'B': 55, 'C+': 47, 'C': 39, 'D': 32 },
+              '24EE', 42, 29.7, 7.3),
+            makeCourse('Sem 4', 'EE204', 'Control Systems Engineering', 'Prof. R. Narayanan', 4,
+              { 'A+': 83, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              '24EE', 42, 31.9, 6.9),
+            makeCourse('Sem 5', 'EE301', 'Power Electronics', 'Prof. G. Bhatia', 4,
+              { 'A+': 78, 'A': 68, 'B+': 58, 'B': 49, 'C+': 41, 'C': 34, 'D': 27 },
+              { 'A+': 79, 'A': 69, 'B+': 59, 'B': 50, 'C+': 42, 'C': 35, 'D': 28 },
+              { 'A+': 80, 'A': 70, 'B+': 60, 'B': 51, 'C+': 43, 'C': 36, 'D': 29 },
+              '24EE', 41, 28.1, 7.8),
+            makeCourse('Sem 6', 'EE310', 'High Voltage & Smart Grids', 'Prof. P. Sen', 4,
+              { 'A+': 83, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              '24EE', 41, 31.5, 7.0)
+          ],
+          transcript: [
+            { id: 'ee_t1', code: 'EE101', name: 'Circuit Theory & Networks', sem: 'Sem 1', credits: 4, status: 'completed', grade: 'A', marks: '79 / 100' },
+            { id: 'ee_t2', code: 'EE104', name: 'Electrical Measurements', sem: 'Sem 2', credits: 4, status: 'completed', grade: 'B+', marks: '70 / 100' },
+            { id: 'ee_t3', code: 'EE202', name: 'Electromechanical Energy Conv.', sem: 'Sem 3', credits: 4, status: 'completed', grade: 'A+', marks: '84 / 100' },
+            { id: 'ee_t4', code: 'EE201', name: 'Power Systems Analysis', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'A', marks: '36.5 / 50' },
+            { id: 'ee_t5', code: 'EE204', name: 'Control Systems Engineering', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'A+', marks: '40.5 / 50' }
+          ],
+          tips: [
+            { id: 'tip_ee1', courseCode: 'EE204', author: 'Varun Nair (EE ’25)', grade: 'A+', tag: 'High Scoring Labs', difficulty: 3, upvotes: 25, text: 'Root Locus, Bode Plot asymptotic sketches, and Nyquist stability criteria from Ogata cover most of the Endsem.' }
+          ]
+        },
+        CE: {
+          catalog: [
+            makeCourse('Sem 1', 'CE101', 'Engineering Geomatics & Drawing', 'Prof. S. Patil', 4,
+              { 'A+': 83, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              '24CE', 40, 31.6, 7.0),
+            makeCourse('Sem 2', 'CE104', 'Solid Mechanics', 'Prof. B. Chatterjee', 4,
+              { 'A+': 80, 'A': 70, 'B+': 61, 'B': 52, 'C+': 44, 'C': 36, 'D': 29 },
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              '24CE', 40, 29.8, 7.3),
+            makeCourse('Sem 3', 'CE202', 'Transportation Engineering', 'Prof. S. Patil', 4,
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              { 'A+': 86, 'A': 77, 'B+': 68, 'B': 59, 'C+': 51, 'C': 43, 'D': 35 },
+              '24CE', 40, 32.2, 6.8),
+            makeCourse('Sem 4', 'CE201', 'Structural Analysis I', 'Prof. B. Chatterjee', 4,
+              { 'A+': 80, 'A': 70, 'B+': 61, 'B': 52, 'C+': 44, 'C': 36, 'D': 29 },
+              { 'A+': 81, 'A': 71, 'B+': 62, 'B': 53, 'C+': 45, 'C': 37, 'D': 30 },
+              { 'A+': 82, 'A': 72, 'B+': 63, 'B': 54, 'C+': 46, 'C': 38, 'D': 31 },
+              '24CE', 40, 29.3, 7.4),
+            makeCourse('Sem 4', 'CE204', 'Geotechnical Engineering', 'Prof. M. Deshmukh', 4,
+              { 'A+': 83, 'A': 73, 'B+': 64, 'B': 55, 'C+': 47, 'C': 39, 'D': 32 },
+              { 'A+': 84, 'A': 74, 'B+': 65, 'B': 56, 'C+': 48, 'C': 40, 'D': 33 },
+              { 'A+': 85, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              '24CE', 40, 31.2, 6.9),
+            makeCourse('Sem 5', 'CE301', 'Reinforced Concrete Design', 'Prof. K. Rao', 4,
+              { 'A+': 79, 'A': 69, 'B+': 59, 'B': 50, 'C+': 42, 'C': 35, 'D': 28 },
+              { 'A+': 80, 'A': 70, 'B+': 60, 'B': 51, 'C+': 43, 'C': 36, 'D': 29 },
+              { 'A+': 81, 'A': 71, 'B+': 61, 'B': 52, 'C+': 44, 'C': 37, 'D': 30 },
+              '24CE', 39, 28.5, 7.6),
+            makeCourse('Sem 6', 'CE304', 'Water Resources & Hydrology', 'Prof. S. Patil', 4,
+              { 'A+': 84, 'A': 75, 'B+': 66, 'B': 57, 'C+': 49, 'C': 41, 'D': 34 },
+              { 'A+': 85, 'A': 76, 'B+': 67, 'B': 58, 'C+': 50, 'C': 42, 'D': 34 },
+              { 'A+': 86, 'A': 77, 'B+': 68, 'B': 59, 'C+': 51, 'C': 43, 'D': 35 },
+              '24CE', 39, 32.4, 6.7)
+          ],
+          transcript: [
+            { id: 'ce_t1', code: 'CE101', name: 'Engineering Geomatics & Drawing', sem: 'Sem 1', credits: 4, status: 'completed', grade: 'A', marks: '80 / 100' },
+            { id: 'ce_t2', code: 'CE104', name: 'Solid Mechanics', sem: 'Sem 2', credits: 4, status: 'completed', grade: 'A', marks: '78 / 100' },
+            { id: 'ce_t3', code: 'CE202', name: 'Transportation Engineering', sem: 'Sem 3', credits: 4, status: 'completed', grade: 'A+', marks: '86 / 100' },
+            { id: 'ce_t4', code: 'CE201', name: 'Structural Analysis I', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'A', marks: '36.5 / 50' },
+            { id: 'ce_t5', code: 'CE204', name: 'Geotechnical Engineering', sem: 'Sem 4', credits: 4, status: 'ongoing', grade: 'A+', marks: '40.0 / 50' }
+          ],
+          tips: [
+            { id: 'tip_ce1', courseCode: 'CE201', author: 'Shreya Joshi (CE ’25)', grade: 'A+', tag: 'Conceptual Endsem', difficulty: 4, upvotes: 23, text: 'Influence Line Diagrams (ILD) and Moment Distribution Method tables carry 35 marks in the Endsem.' }
+          ]
+        }
+      };
+    }
+
+    // -------------------- APPLICATION STATE --------------------
+    let state = {
+      activeBranch: localStorage.getItem('sg_activeBranch_v3') || 'CSE',
+      branches: JSON.parse(localStorage.getItem('sg_portalDb_v3')) || buildBranchPortalData(),
+      selectedSemFilter: 'ALL',
+      previousCutoffsSnapshot: null
+    };
+
+    if (!state.branches[state.activeBranch]) {
+      state.activeBranch = 'CSE';
+    }
+
+    window.getActiveBranchCode = () => state.activeBranch;
+
+    window.mergeCloudEntries = (branchCode, cloudEntries) => {
+      const bData = state.branches[branchCode];
+      if (!bData) return;
+      cloudEntries.forEach(item => {
+        const course = bData.catalog.find(c => c.code === item.courseCode);
+        if (!course) return;
+        const idx = course.entries.findIndex(e => e.sessionId === item.sessionId);
+        const formatted = {
+          sessionId: item.sessionId,
+          handle: item.handle || 'Peer_Anon',
+          marks: parseFloat(item.marks) || 0,
+          maxMarks: parseFloat(item.maxMarks) || 50,
+          note: item.note || '',
+          updatedAt: item.updatedAt || Date.now()
+        };
+        if (idx !== -1) course.entries[idx] = formatted;
+        else course.entries.unshift(formatted);
+      });
+      persistState(false);
+      if (branchCode === state.activeBranch) {
+        recalculatePortal();
+      }
+    };
+
+    function getBranchData() {
+      return state.branches[state.activeBranch];
+    }
+
+    function persistState(broadcast = true) {
+      localStorage.setItem('sg_activeBranch_v3', state.activeBranch);
+      localStorage.setItem('sg_portalDb_v3', JSON.stringify(state.branches));
+    }
+
+    // Multi-tab real-time listener so opening two tabs simulates two live students updating marks
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'sg_portalDb_v3' && e.newValue) {
+        state.branches = JSON.parse(e.newValue);
+        recalculatePortal();
+        renderCgpaTab();
+        showToast('Live cohort marks updated from another session');
+      }
+    });
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg surface-card border-l-4 border-l-[var(--accent-primary)] text-xs font-medium text-[var(--text-primary)] transition-all duration-300 translate-y-2 opacity-0';
+      toast.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // -------------------- THEME CONTROLLER --------------------
+    function syncThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const label = document.getElementById('theme-label');
+      if (label) label.textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('sg_theme_v3', isDark ? 'dark' : 'light');
+      syncThemeUI();
+      recalculatePortal();
+      renderCgpaTab();
+    }
+
+    // -------------------- BRANCH SWITCHING --------------------
+    function changeBranch(branchCode) {
+      if (!state.branches[branchCode]) return;
+      state.activeBranch = branchCode;
+      state.selectedSemFilter = 'ALL';
+      state.previousCutoffsSnapshot = null;
+      persistState();
+
+      const globalSel = document.getElementById('global-branch-select');
+      if (globalSel) globalSel.value = branchCode;
+
+      const meta = BRANCH_META[branchCode];
+      document.getElementById('footer-branch-summary').textContent = `Live Student Marks & 3-Year Cutoff Portal (${meta.fullName})`;
+
+      if (window.SigmaCloudSync && window.SigmaCloudSync.enabled) {
+        window.SigmaCloudSync.subscribeToActiveBranch();
+      }
+
+      initPortalControls();
+      renderArchiveTab();
+      renderCgpaTab();
+      renderSeniorTipsTab();
+      showToast(`Switched to ${meta.fullName} (${branchCode})`);
+    }
+
+    // -------------------- NAVIGATION --------------------
+    function switchTab(tabId) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        if (btn.dataset.tab === tabId) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+
+      if (tabId === 'portal') recalculatePortal();
+      if (tabId === 'archive') renderArchiveTab();
+      if (tabId === 'cgpa') renderCgpaTab();
+      if (tabId === 'seniors') renderSeniorTipsTab();
+    }
+
+    // -------------------- COMPUTE LIVE CUTOFFS FOR ANY COURSE --------------------
+    function computeCourseLiveStats(course, baselineMode = 'live') {
+      const normScores = course.entries.map(e => Math.min(100, Math.max(0, (e.marks / (e.maxMarks || 50)) * 100)));
+      const n = normScores.length;
+      const mean = n > 0 ? normScores.reduce((a, b) => a + b, 0) / n : 62.0;
+      const variance = n > 0 ? normScores.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / n : 196;
+      const sd = Math.max(4.5, Math.sqrt(variance));
+      const highestNorm = n > 0 ? Math.max(...normScores) : 92.0;
+
+      const gaussianCutoffs = {
+        'A+': Math.min(96, Math.round((mean + 1.5 * sd) * 10) / 10),
+        'A':  Math.min(91, Math.round((mean + 1.0 * sd) * 10) / 10),
+        'B+': Math.round((mean + 0.5 * sd) * 10) / 10,
+        'B':  Math.round(mean * 10) / 10,
+        'C+': Math.max(25, Math.round((mean - 0.5 * sd) * 10) / 10),
+        'C':  Math.max(20, Math.round((mean - 1.0 * sd) * 10) / 10),
+        'D':  Math.max(15, Math.round((mean - 1.5 * sd) * 10) / 10)
+      };
+
+      const activeCutoffs = {};
+      ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D'].forEach(g => {
+        if (baselineMode === 'hist3yr') {
+          activeCutoffs[g] = course.avg3Yr[g];
+        } else if (baselineMode === 'hybrid') {
+          activeCutoffs[g] = Math.round((0.7 * gaussianCutoffs[g] + 0.3 * course.avg3Yr[g]) * 10) / 10;
+        } else {
+          activeCutoffs[g] = gaussianCutoffs[g];
+        }
+      });
+
+      return { normScores, n, mean, sd, highestNorm, gaussianCutoffs, activeCutoffs };
+    }
+
+    function getGradeFromCutoffs(score100, cutoffs) {
+      const order = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D'];
+      for (const g of order) {
+        if (score100 >= (cutoffs[g] ?? 0)) return g;
+      }
+      return 'F';
+    }
+
+    // -------------------- TAB 1: LIVE STUDENT MARKS & TARGETS PORTAL --------------------
+    function initPortalControls() {
+      const bData = getBranchData();
+      const semSelect = document.getElementById('portal-sem-select');
+      const availableSems = [...new Set(bData.catalog.map(c => c.sem))];
+      if (!availableSems.includes(semSelect.value)) {
+        semSelect.value = availableSems.includes('Sem 4') ? 'Sem 4' : availableSems[0];
+      }
+      populatePortalCourseDropdown();
+    }
+
+    function populatePortalCourseDropdown() {
+      const bData = getBranchData();
+      const selectedSem = document.getElementById('portal-sem-select').value;
+      const coursesInSem = bData.catalog.filter(c => c.sem === selectedSem);
+      const courseSelect = document.getElementById('portal-course-select');
+
+      const prevCode = courseSelect.value;
+      courseSelect.innerHTML = coursesInSem.map(c =>
+        `<option value="${c.code}" ${c.code === prevCode ? 'selected' : ''}>${c.code} — ${c.name} (${c.entries.length} students)</option>`
+      ).join('');
+
+      loadUserExistingEntryIntoForm();
+      recalculatePortal();
+    }
+
+    function onPortalSemChange() {
+      state.previousCutoffsSnapshot = null;
+      populatePortalCourseDropdown();
+    }
+
+    function onPortalCourseChange() {
+      state.previousCutoffsSnapshot = null;
+      loadUserExistingEntryIntoForm();
+      recalculatePortal();
+    }
+
+    function loadUserExistingEntryIntoForm() {
+      const bData = getBranchData();
+      const code = document.getElementById('portal-course-select').value;
+      const course = bData.catalog.find(c => c.code === code);
+      if (!course) return;
+
+      const existing = course.entries.find(e => e.sessionId === MY_SESSION_ID);
+      const transcriptCourse = bData.transcript.find(t => t.code === code);
+
+      if (existing) {
+        document.getElementById('portal-user-marks').value = existing.marks;
+        document.getElementById('portal-eval-max').value = String(existing.maxMarks);
+        document.getElementById('portal-user-slider').max = existing.maxMarks;
+        document.getElementById('portal-user-slider').value = existing.marks;
+        document.getElementById('your-entry-status-pill').textContent = 'Submitted';
+      } else if (transcriptCourse && transcriptCourse.marks) {
+        const match = transcriptCourse.marks.match(/(\d+(\.\d+)?)\s*\/\s*(\d+(\.\d+)?)/);
+        if (match) {
+          const val = parseFloat(match[1]);
+          const max = parseFloat(match[3]);
+          document.getElementById('portal-user-marks').value = val;
+          if ([20, 30, 50, 60, 100].includes(max)) {
+            document.getElementById('portal-eval-max').value = String(max);
+          }
+          document.getElementById('portal-user-slider').max = max;
+          document.getElementById('portal-user-slider').value = val;
+        }
+        document.getElementById('your-entry-status-pill').textContent = 'Previewing';
+      } else {
+        document.getElementById('portal-eval-max').value = '50';
+        document.getElementById('portal-user-marks').value = '36';
+        document.getElementById('portal-user-slider').max = 50;
+        document.getElementById('portal-user-slider').value = 36;
+        document.getElementById('your-entry-status-pill').textContent = 'Draft';
+      }
+    }
+
+    function onPortalEvalMaxChange() {
+      const maxVal = parseFloat(document.getElementById('portal-eval-max').value) || 50;
+      const marksInput = document.getElementById('portal-user-marks');
+      const slider = document.getElementById('portal-user-slider');
+      let cur = parseFloat(marksInput.value) || 0;
+      if (cur > maxVal) cur = maxVal;
+      marksInput.max = maxVal;
+      marksInput.value = cur;
+      slider.max = maxVal;
+      slider.value = cur;
+      recalculatePortal();
+    }
+
+    function onPortalMarksInput(val) {
+      const maxVal = parseFloat(document.getElementById('portal-eval-max').value) || 50;
+      let num = Math.max(0, Math.min(maxVal, parseFloat(val) || 0));
+      document.getElementById('portal-user-marks').value = num;
+      document.getElementById('portal-user-slider').value = num;
+      recalculatePortal();
+    }
+
+    // Submit / Update Student's Own Marks in Live Cohort
+    function handleStudentMarkSubmit(e) {
+      e.preventDefault();
+      const bData = getBranchData();
+      const code = document.getElementById('portal-course-select').value;
+      const course = bData.catalog.find(c => c.code === code);
+      if (!course) return;
+
+      const maxMarks = parseFloat(document.getElementById('portal-eval-max').value) || 50;
+      const marks = Math.max(0, Math.min(maxMarks, parseFloat(document.getElementById('portal-user-marks').value) || 0));
+      const rawHandle = document.getElementById('portal-user-handle').value.trim();
+      const handle = rawHandle || `${BRANCH_META[state.activeBranch].rollPrefix}_You`;
+
+      const midNote = document.getElementById('portal-midsem-note').value.trim();
+      const quizNote = document.getElementById('portal-quiz-note').value.trim();
+      const combinedNote = [midNote ? `Mid ${midNote}` : '', quizNote ? `Quiz ${quizNote}` : ''].filter(Boolean).join(' + ') || `Evaluated ${marks}/${maxMarks}`;
+
+      // Save previous cutoffs so we can highlight exact target changes
+      const prevStats = computeCourseLiveStats(course, document.getElementById('portal-baseline-select').value);
+      state.previousCutoffsSnapshot = { ...prevStats.activeCutoffs };
+
+      const entryObj = {
+        sessionId: MY_SESSION_ID,
+        handle,
+        marks,
+        maxMarks,
+        note: combinedNote,
+        updatedAt: Date.now()
+      };
+
+      const existingIdx = course.entries.findIndex(item => item.sessionId === MY_SESSION_ID);
+      if (existingIdx !== -1) {
+        course.entries[existingIdx] = entryObj;
+      } else {
+        course.entries.unshift(entryObj);
+      }
+
+      // Sync into transcript if course is ongoing
+      const trItem = bData.transcript.find(t => t.code === code && t.status === 'ongoing');
+      const newStats = computeCourseLiveStats(course, document.getElementById('portal-baseline-select').value);
+      const norm100 = (marks / maxMarks) * 100;
+      const newGrade = getGradeFromCutoffs(norm100, newStats.activeCutoffs);
+      if (trItem) {
+        trItem.marks = `${marks} / ${maxMarks}`;
+        trItem.grade = newGrade;
+      }
+
+      persistState();
+      document.getElementById('your-entry-status-pill').textContent = 'Live in Pool';
+      populatePortalCourseDropdown();
+      renderCgpaTab();
+
+      if (window.SigmaCloudSync && window.SigmaCloudSync.enabled) {
+        window.SigmaCloudSync.pushStudentMark(state.activeBranch, code, entryObj);
+      }
+
+      showToast(`Published ${marks}/${maxMarks} for ${code} — Cutoffs & Endsem targets updated!`);
+    }
+
+    // Simulate peers updating their marks right now so user sees live cutoff & target shifts
+    function simulatePeerWaveUpdate() {
+      const bData = getBranchData();
+      const code = document.getElementById('portal-course-select').value;
+      const course = bData.catalog.find(c => c.code === code);
+      if (!course) return;
+
+      const prevStats = computeCourseLiveStats(course, document.getElementById('portal-baseline-select').value);
+      state.previousCutoffsSnapshot = { ...prevStats.activeCutoffs };
+
+      // Adjust 8 peer entries slightly (+/- 1.5 to 3.5 pts) as quiz/re-eval marks come in
+      const shiftDirection = Math.random() > 0.45 ? 1 : -1;
+      let updatedCount = 0;
+      for (let i = 0; i < course.entries.length && updatedCount < 8; i++) {
+        if (course.entries[i].sessionId === MY_SESSION_ID) continue;
+        const delta = shiftDirection * (1.5 + Math.round(Math.random() * 4) * 0.5);
+        const maxM = course.entries[i].maxMarks || 50;
+        course.entries[i].marks = Math.max(8, Math.min(maxM - 0.5, Math.round((course.entries[i].marks + delta) * 2) / 2));
+        course.entries[i].updatedAt = Date.now();
+        updatedCount++;
+      }
+
+      persistState();
+      recalculatePortal();
+      renderCgpaTab();
+      showToast(`8 ${state.activeBranch} peers updated marks — Endsem targets recalculated!`);
+    }
+
+    function recalculatePortal() {
+      const branchCode = state.activeBranch;
+      const bData = getBranchData();
+      const code = document.getElementById('portal-course-select').value;
+      const course = bData.catalog.find(c => c.code === code) || bData.catalog[0];
+      if (!course) return;
+
+      const baselineMode = document.getElementById('portal-baseline-select').value;
+      const maxMarks = parseFloat(document.getElementById('portal-eval-max').value) || 50;
+      const userMarks = Math.max(0, Math.min(maxMarks, parseFloat(document.getElementById('portal-user-marks').value) || 0));
+      const userNorm100 = (userMarks / maxMarks) * 100;
+
+      document.getElementById('portal-user-pct-display').textContent = `${userNorm100.toFixed(1)}%`;
+
+      // Build cohort list including user's active marks (replacing user's old entry if present)
+      const otherEntries = course.entries.filter(e => e.sessionId !== MY_SESSION_ID);
+      const userEntry = {
+        sessionId: MY_SESSION_ID,
+        handle: document.getElementById('portal-user-handle').value.trim() || `${BRANCH_META[branchCode].rollPrefix}_You`,
+        marks: userMarks,
+        maxMarks,
+        note: 'Your active score',
+        isCurrentUser: true
+      };
+      const workingCourse = { ...course, entries: [...otherEntries, userEntry] };
+      const stats = computeCourseLiveStats(workingCourse, baselineMode);
+
+      // Update Live Cohort Stat Strip (Highest score shown as percentage only, never identity)
+      document.getElementById('portal-live-mean').textContent = `${stats.mean.toFixed(1)}%`;
+      document.getElementById('portal-live-sd').textContent = stats.sd.toFixed(1);
+      document.getElementById('portal-anon-highest').textContent = `${stats.highestNorm.toFixed(1)}%`;
+
+      // Projected Grade & Rank
+      const liveGrade = getGradeFromCutoffs(userNorm100, stats.activeCutoffs);
+      const histGrade = getGradeFromCutoffs(userNorm100, course.avg3Yr);
+      const otherNorms = otherEntries.map(e => (e.marks / (e.maxMarks || 50)) * 100);
+      const strictlyAhead = otherNorms.filter(s => s > userNorm100).length;
+      const totalN = otherNorms.length + 1;
+      const rank = strictlyAhead + 1;
+      const percentile = totalN > 1 ? (((totalN - rank) / (totalN - 1)) * 100) : 100;
+      const topPct = Math.max(1, Math.round((rank / totalN) * 100));
+
+      document.getElementById('portal-projected-grade').textContent = liveGrade;
+      document.getElementById('portal-grade-points').textContent = `(${GRADE_SCALE[liveGrade]} pts)`;
+      document.getElementById('portal-grade-vs-3yr').textContent = `3-Yr Avg Grade: ${histGrade}`;
+
+      document.getElementById('portal-live-rank').textContent = `#${rank}`;
+      document.getElementById('portal-live-cohort-size').textContent = `/ ${totalN}`;
+      document.getElementById('portal-ahead-text').textContent = `${strictlyAhead} ${branchCode} peer${strictlyAhead === 1 ? '' : 's'} ahead`;
+
+      document.getElementById('portal-live-percentile').textContent = `${percentile.toFixed(1)}%`;
+      document.getElementById('portal-top-pct-badge').textContent = `Top ${topPct}%`;
+
+      // Cutoff Shift Indicator
+      const aDiff = stats.activeCutoffs['A'] - course.avg3Yr['A'];
+      const shiftEl = document.getElementById('cutoff-shift-indicator');
+      shiftEl.textContent = `A Cutoff: ${stats.activeCutoffs['A'].toFixed(1)}% (${aDiff >= 0 ? '+' : ''}${aDiff.toFixed(1)} vs 3-Yr)`;
+
+      // Dynamic Endsem Target Cards (A+, A, B+, B)
+      const remainingWeight = 100 - maxMarks;
+      document.getElementById('remaining-weight-label').textContent = remainingWeight;
+      const targetGrades = ['A+', 'A', 'B+', 'B'];
+      const targetsGrid = document.getElementById('dynamic-targets-grid');
+
+      targetsGrid.innerHTML = targetGrades.map(g => {
+        const reqTotal100 = stats.activeCutoffs[g];
+        const prevCutoff = state.previousCutoffsSnapshot ? state.previousCutoffsSnapshot[g] : course.avg3Yr[g];
+        const cutoffDelta = reqTotal100 - prevCutoff;
+        const neededEndsem = Math.max(0, reqTotal100 - userMarks);
+        const neededPct = remainingWeight > 0 ? (neededEndsem / remainingWeight) * 100 : (userMarks >= reqTotal100 ? 0 : 999);
+
+        let badgeText = '', badgeClass = '';
+        if (remainingWeight === 0) {
+          badgeText = userMarks >= reqTotal100 ? 'Secured' : 'Missed';
+          badgeClass = userMarks >= reqTotal100 ? 'bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]' : 'bg-rose-500/15 text-rose-500';
+        } else if (neededEndsem <= 0) {
+          badgeText = 'Locked In';
+          badgeClass = 'bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]';
+        } else if (neededEndsem > remainingWeight) {
+          badgeText = 'Needs Curve Drop';
+          badgeClass = 'bg-rose-500/15 text-rose-500';
+        } else if (neededPct <= 68) {
+          badgeText = 'Achievable';
+          badgeClass = 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]';
+        } else {
+          badgeText = 'Stretch Target';
+          badgeClass = 'bg-[var(--accent-copper-soft)] text-[var(--accent-copper)]';
+        }
+
+        const deltaChip = Math.abs(cutoffDelta) >= 0.1
+          ? `<span class="font-mono text-[10px] ${cutoffDelta > 0 ? 'text-[var(--accent-copper)]' : 'text-[var(--accent-teal)]'}">Cutoff ${cutoffDelta > 0 ? '↑+' : '↓'}${cutoffDelta.toFixed(1)}</span>`
+          : `<span class="font-mono text-[10px] text-[var(--text-muted)]">3-Yr Avg: ${course.avg3Yr[g]}</span>`;
+
+        return `
+          <div class="p-3.5 rounded-xl surface-subtle target-pulse flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-sm font-bold text-[var(--text-primary)]">Target ${g}</span>
+                <span class="font-mono text-[11px] text-[var(--text-muted)]">(≥${reqTotal100})</span>
+              </div>
+              <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span>
+            </div>
+
+            <div class="flex items-baseline justify-between">
+              <div class="font-mono text-lg font-bold text-[var(--text-primary)]">
+                ${remainingWeight === 0 ? 'Finalized' : `${neededEndsem.toFixed(1)} / ${remainingWeight}`}
+                <span class="text-xs font-normal text-[var(--text-secondary)]">${remainingWeight > 0 && neededEndsem <= remainingWeight ? `(${neededPct.toFixed(0)}%)` : ''}</span>
+              </div>
+              ${deltaChip}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Active Cutoffs Strip
+      const allGrades = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D'];
+      document.getElementById('portal-active-cutoffs-strip').innerHTML = allGrades.map(g => {
+        const active = g === liveGrade;
+        return `
+          <div class="p-2 rounded-xl border text-center ${active ? 'bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]' : 'surface-subtle text-[var(--text-primary)]'}">
+            <div class="text-[10px] font-medium ${active ? 'text-white/80' : 'text-[var(--text-muted)]'}">${g}</div>
+            <div class="font-mono text-xs font-bold mt-0.5">≥${stats.activeCutoffs[g]}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Bell Curve SVG & Anonymous Topper Ledger
+      document.getElementById('bell-chart-title').textContent = `${course.code} (${branchCode}) — Live Gaussian Curve & Cutoffs`;
+      document.getElementById('bell-chart-subtitle').textContent = `Cohort: ${totalN} • Mean μ = ${stats.mean.toFixed(1)}% • SD σ = ${stats.sd.toFixed(1)} • Highest Scorer Masked`;
+      renderPortalBellSvg(stats.normScores, userNorm100, stats.highestNorm, stats.mean, stats.sd, stats.activeCutoffs);
+      renderAnonymousCohortLedger(otherEntries, userEntry, userNorm100);
+    }
+
+    function renderPortalBellSvg(allScores100, userScore100, highestNorm, mean, sd, cutoffs) {
+      const svg = document.getElementById('portal-bell-svg');
+      if (!svg) return;
+      const isDark = document.documentElement.classList.contains('dark');
+
+      const palette = isDark ? {
+        axis: '#403E3A',
+        tickText: '#A9A69E',
+        barDefault: '#2E2D2A',
+        barUser: '#E08B5B',
+        curveStroke: '#8B7AC9',
+        gradTop: '#8B7AC9',
+        userLine: '#E08B5B',
+        userBadgeBg: '#E08B5B',
+        userBadgeText: '#141413',
+        topperColor: '#4DB6A6'
+      } : {
+        axis: '#CFC9BC',
+        tickText: '#565263',
+        barDefault: '#DFD9CE',
+        barUser: '#C86D3B',
+        curveStroke: '#5B4B8A',
+        gradTop: '#5B4B8A',
+        userLine: '#C86D3B',
+        userBadgeBg: '#1B1924',
+        userBadgeText: '#FAF9F6',
+        topperColor: '#2A7B6F'
+      };
+
+      const W = 720, H = 265;
+      const padL = 36, padR = 24, padT = 38, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xScale = (val) => padL + (Math.min(100, Math.max(0, val)) / 100) * plotW;
+
+      const numBuckets = 20;
+      const bucketSize = 100 / numBuckets;
+      const buckets = Array(numBuckets).fill(0);
+      allScores100.forEach(s => {
+        const idx = Math.min(numBuckets - 1, Math.floor(s / bucketSize));
+        buckets[idx]++;
+      });
+      const maxBucket = Math.max(...buckets, 1);
+
+      const gaussian = (x) => Math.exp(-0.5 * Math.pow((x - mean) / sd, 2));
+      let curvePath = '';
+      let areaPath = `M ${xScale(0)} ${padT + plotH} `;
+      for (let x = 0; x <= 100; x += 1) {
+        const px = xScale(x);
+        const py = padT + plotH - gaussian(x) * (plotH * 0.85);
+        curvePath += (x === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`);
+        areaPath += `L ${px} ${py} `;
+      }
+      areaPath += `L ${xScale(100)} ${padT + plotH} Z`;
+
+      const barsSvg = buckets.map((cnt, i) => {
+        const x0 = xScale(i * bucketSize) + 1.5;
+        const bw = (plotW / numBuckets) - 3;
+        const bh = (cnt / maxBucket) * (plotH * 0.80);
+        const y0 = padT + plotH - bh;
+        const isUserBucket = Math.min(numBuckets - 1, Math.floor(userScore100 / bucketSize)) === i;
+        return `<rect x="${x0}" y="${y0}" width="${bw}" height="${bh}" rx="3" fill="${isUserBucket ? palette.barUser : palette.barDefault}" opacity="${isUserBucket ? '0.68' : '0.82'}" />`;
+      }).join('');
+
+      const markerGrades = [
+        { g: 'C', color: '#847F92' },
+        { g: 'B', color: '#4A7BD0' },
+        { g: 'B+', color: '#5B4B8A' },
+        { g: 'A', color: '#2A7B6F' },
+        { g: 'A+', color: '#C86D3B' }
+      ];
+      const cutoffsSvg = markerGrades.map(m => {
+        const cx = xScale(cutoffs[m.g]);
+        return `
+          <g>
+            <line x1="${cx}" y1="${padT + 10}" x2="${cx}" y2="${padT + plotH}" stroke="${m.color}" stroke-width="1.3" stroke-dasharray="4 3" />
+            <rect x="${cx - 13}" y="${padT - 1}" width="26" height="15" rx="4" fill="${m.color}" />
+            <text x="${cx}" y="${padT + 9.5}" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">${m.g}</text>
+          </g>
+        `;
+      }).join('');
+
+      const ticksSvg = [0, 20, 40, 60, 80, 100].map(t => {
+        const tx = xScale(t);
+        return `
+          <g>
+            <line x1="${tx}" y1="${padT + plotH}" x2="${tx}" y2="${padT + plotH + 5}" stroke="${palette.axis}" stroke-width="1" />
+            <text x="${tx}" y="${padT + plotH + 18}" text-anchor="middle" fill="${palette.tickText}" font-family="JetBrains Mono, monospace" font-size="10">${t}</text>
+          </g>
+        `;
+      }).join('');
+
+      // Anonymous Topper Marker
+      const hx = xScale(highestNorm);
+      const hy = padT + plotH - gaussian(highestNorm) * (plotH * 0.85);
+
+      // User Marker
+      const ux = xScale(userScore100);
+      const uy = padT + plotH - gaussian(userScore100) * (plotH * 0.85);
+      const badgeW = 88;
+      const badgeX = Math.min(W - padR - badgeW, Math.max(padL, ux - badgeW / 2));
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="portalBellGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${palette.gradTop}" stop-opacity="0.26" />
+            <stop offset="100%" stop-color="${palette.gradTop}" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="${palette.axis}" stroke-width="1.2" />
+        ${ticksSvg}
+        ${barsSvg}
+        <path d="${areaPath}" fill="url(#portalBellGrad)" />
+        <path d="${curvePath}" fill="none" stroke="${palette.curveStroke}" stroke-width="2.3" stroke-linecap="round" />
+        ${cutoffsSvg}
+
+        <!-- Anonymous Highest Marker -->
+        <g>
+          <circle cx="${hx}" cy="${hy}" r="4.5" fill="${palette.topperColor}" stroke="#FFFFFF" stroke-width="1.5" />
+          <text x="${Math.min(W - padR - 4, hx)}" y="${Math.max(14, hy - 9)}" text-anchor="end" fill="${palette.topperColor}" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">Anon High (${highestNorm.toFixed(0)}%)</text>
+        </g>
+
+        <!-- Current Student Marker -->
+        <g>
+          <line x1="${ux}" y1="22" x2="${ux}" y2="${padT + plotH}" stroke="${palette.userLine}" stroke-width="2.2" />
+          <circle cx="${ux}" cy="${uy}" r="5.5" fill="${palette.userLine}" stroke="${palette.userBadgeText}" stroke-width="2" />
+          <rect x="${badgeX}" y="4" width="${badgeW}" height="18" rx="6" fill="${palette.userBadgeBg}" />
+          <text x="${badgeX + badgeW / 2}" y="16" text-anchor="middle" fill="${palette.userBadgeText}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">YOU (${userScore100.toFixed(0)}%)</text>
+        </g>
+      `;
+    }
+
+    // Strictly masks the highest scorer (and top-3 leaders) as Anonymous
+    function renderAnonymousCohortLedger(otherEntries, userEntry, userNorm100) {
+      const ledger = document.getElementById('portal-cohort-ledger');
+      const combined = [
+        ...otherEntries.map(e => ({ ...e, norm100: (e.marks / (e.maxMarks || 50)) * 100, isCurrentUser: false })),
+        { ...userEntry, norm100: userNorm100, isCurrentUser: true }
+      ].sort((a, b) => b.norm100 - a.norm100);
+
+      document.getElementById('ledger-count-pill').textContent = `${combined.length} students`;
+
+      ledger.innerHTML = combined.map((item, idx) => {
+        const rank = idx + 1;
+        const isHighest = rank === 1;
+        const isTop3 = rank <= 3;
+
+        if (item.isCurrentUser) {
+          const displayLabel = isHighest ? 'YOU — Anonymous Topper (Masked)' : `YOU (${item.handle})`;
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--accent-primary)] text-white text-xs">
+              <div class="min-w-0 pr-2">
+                <div class="flex items-center gap-1.5 font-mono">
+                  <span class="font-bold opacity-85">#${rank}</span>
+                  <span class="font-bold truncate">${displayLabel}</span>
+                </div>
+                <div class="text-[11px] opacity-85 truncate">${item.note}</div>
+              </div>
+              <div class="text-right shrink-0 font-mono">
+                <div class="font-bold">${item.marks}/${item.maxMarks}</div>
+                <div class="text-[10px] opacity-90">${item.norm100.toFixed(1)}%</div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Strict Anonymity Shield for Highest Scorer & Top 3
+        const maskedName = isHighest
+          ? 'Anonymous Topper (Highest Masked)'
+          : isTop3
+            ? `Anonymous Leader #${rank}`
+            : item.handle;
+
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl surface-subtle text-xs ${isHighest ? 'border-l-2 border-l-[var(--accent-teal)]' : ''}">
+            <div class="min-w-0 pr-2">
+              <div class="flex items-center gap-1.5 font-mono">
+                <span class="font-semibold ${isHighest ? 'text-[var(--accent-teal)]' : 'text-[var(--text-muted)]'}">#${rank}</span>
+                <span class="font-semibold text-[var(--text-primary)] truncate">${maskedName}</span>
+                ${isHighest ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">Hidden</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[var(--text-muted)] truncate">${isTop3 ? 'Details masked for privacy' : item.note}</div>
+            </div>
+            <div class="text-right shrink-0 font-mono">
+              <div class="font-semibold text-[var(--text-primary)]">${item.marks}/${item.maxMarks}</div>
+              <div class="text-[10px] text-[var(--text-muted)]">${item.norm100.toFixed(1)}%</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------- TAB 2: PAST 3 YEARS × SEMESTER CUTOFFS --------------------
+    function renderArchiveTab() {
+      const branchCode = state.activeBranch;
+      const bData = getBranchData();
+      document.getElementById('archive-branch-pill').textContent = `${branchCode} 3-Year Archive`;
+
+      const semFilter = document.getElementById('archive-sem-filter').value;
+      const courses = semFilter === 'ALL'
+        ? bData.catalog
+        : bData.catalog.filter(c => c.sem === semFilter);
+
+      // Summary Trend Cards
+      const avgA23 = (courses.reduce((s, c) => s + c.history['2023']['A'], 0) / Math.max(1, courses.length)).toFixed(1);
+      const avgA24 = (courses.reduce((s, c) => s + c.history['2024']['A'], 0) / Math.max(1, courses.length)).toFixed(1);
+      const avgA25 = (courses.reduce((s, c) => s + c.history['2025']['A'], 0) / Math.max(1, courses.length)).toFixed(1);
+      const liveA = (courses.reduce((s, c) => s + computeCourseLiveStats(c, 'live').activeCutoffs['A'], 0) / Math.max(1, courses.length)).toFixed(1);
+
+      document.getElementById('archive-summary-cards').innerHTML = `
+        <div class="surface-card rounded-2xl p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">3-Year 'A' Cutoff Progression</div>
+          <div class="mt-2 font-mono text-lg font-bold text-[var(--text-primary)]">
+            2023: ${avgA23} → 2024: ${avgA24} → 2025: ${avgA25}
+          </div>
+          <p class="text-xs text-[var(--text-secondary)] mt-1">Average marks out of 100 for Grade A (${branchCode})</p>
+        </div>
+
+        <div class="surface-card rounded-2xl p-5 border-t-2 border-t-[var(--accent-primary)]">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Live 2026 Cohort 'A' Avg</div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="font-mono text-2xl font-bold text-[var(--accent-primary)]">${liveA} / 100</span>
+            <span class="font-mono text-xs text-[var(--text-secondary)]">vs 2025 (${avgA25})</span>
+          </div>
+          <p class="text-xs text-[var(--text-secondary)] mt-1">Updates live as students enter marks</p>
+        </div>
+
+        <div class="surface-card rounded-2xl p-5 border-t-2 border-t-[var(--accent-teal)]">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Semesters Covered</div>
+          <div class="mt-2 font-mono text-2xl font-bold text-[var(--accent-teal)]">${courses.length} Courses</div>
+          <p class="text-xs text-[var(--text-secondary)] mt-1">Click any course to open in Live Marks Portal</p>
+        </div>
+      `;
+
+      const grades = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D'];
+      document.getElementById('archive-courses-container').innerHTML = courses.map(course => {
+        const liveStats = computeCourseLiveStats(course, 'live');
+        const liveCuts = liveStats.activeCutoffs;
+
+        return `
+          <div class="surface-card rounded-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-subtle)]/50">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">${course.sem}</span>
+                  <span class="font-mono text-sm font-bold text-[var(--text-primary)]">${course.code}</span>
+                  <span class="font-semibold text-sm text-[var(--text-primary)]">— ${course.name}</span>
+                </div>
+                <p class="text-xs text-[var(--text-secondary)] mt-0.5">${course.prof} • ${course.credits} Credits • ${course.entries.length} students in 2026 pool</p>
+              </div>
+              <button onclick="jumpToCourseInPortal('${course.sem}', '${course.code}')" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--accent-primary)]">
+                Open in Live Portal ↗
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse font-mono text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border-hairline)] text-[11px] uppercase text-[var(--text-muted)] bg-[var(--bg-subtle)]/25">
+                    <th class="py-2.5 px-5 font-sans font-semibold">Batch Year / Curve</th>
+                    ${grades.map(g => `<th class="py-2.5 px-3 text-center font-bold">${g} (${GRADE_SCALE[g]})</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border-hairline)]">
+                  <tr class="table-row-hover">
+                    <td class="py-2.5 px-5 font-sans font-medium text-[var(--text-secondary)]">2023 Batch (Historical)</td>
+                    ${grades.map(g => `<td class="py-2.5 px-3 text-center text-[var(--text-secondary)]">${course.history['2023'][g]}</td>`).join('')}
+                  </tr>
+                  <tr class="table-row-hover">
+                    <td class="py-2.5 px-5 font-sans font-medium text-[var(--text-secondary)]">2024 Batch (Historical)</td>
+                    ${grades.map(g => `<td class="py-2.5 px-3 text-center text-[var(--text-secondary)]">${course.history['2024'][g]}</td>`).join('')}
+                  </tr>
+                  <tr class="table-row-hover">
+                    <td class="py-2.5 px-5 font-sans font-medium text-[var(--text-secondary)]">2025 Batch (Historical)</td>
+                    ${grades.map(g => `<td class="py-2.5 px-3 text-center text-[var(--text-secondary)]">${course.history['2025'][g]}</td>`).join('')}
+                  </tr>
+                  <tr class="bg-[var(--bg-subtle)]/50 font-semibold">
+                    <td class="py-2.5 px-5 font-sans text-[var(--text-primary)]">3-Year Rolling Mean</td>
+                    ${grades.map(g => `<td class="py-2.5 px-3 text-center text-[var(--text-primary)]">${course.avg3Yr[g]}</td>`).join('')}
+                  </tr>
+                  <tr class="bg-[var(--accent-primary-soft)] font-bold">
+                    <td class="py-3 px-5 font-sans text-[var(--accent-primary)]">Live 2026 Cohort Estimate</td>
+                    ${grades.map(g => {
+                      const diff = liveCuts[g] - course.avg3Yr[g];
+                      const arrow = Math.abs(diff) >= 0.2 ? (diff > 0 ? `↑` : `↓`) : '';
+                      return `<td class="py-3 px-3 text-center text-[var(--accent-primary)]">${liveCuts[g]} <span class="text-[10px]">${arrow}</span></td>`;
+                    }).join('')}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToCourseInPortal(sem, code) {
+      switchTab('portal');
+      document.getElementById('portal-sem-select').value = sem;
+      populatePortalCourseDropdown();
+      document.getElementById('portal-course-select').value = code;
+      onPortalCourseChange();
+    }
+
+    // -------------------- TAB 3: CGPA & SGPA SIMULATOR --------------------
+    function syncCoursesWithLivePortal() {
+      const bData = getBranchData();
+      let updated = 0;
+      bData.transcript.forEach(tr => {
+        if (tr.status !== 'ongoing') return;
+        const catalogCourse = bData.catalog.find(c => c.code === tr.code);
+        if (!catalogCourse) return;
+        const myEntry = catalogCourse.entries.find(e => e.sessionId === MY_SESSION_ID);
+        if (myEntry) {
+          const stats = computeCourseLiveStats(catalogCourse, 'live');
+          const norm100 = (myEntry.marks / (myEntry.maxMarks || 50)) * 100;
+          tr.grade = getGradeFromCutoffs(norm100, stats.activeCutoffs);
+          tr.marks = `${myEntry.marks} / ${myEntry.maxMarks}`;
+          updated++;
+        }
+      });
+      persistState();
+      renderCgpaTab();
+      showToast(updated > 0 ? `Synced ${updated} ongoing course grade(s) from live portal` : 'All ongoing courses match live portal');
+    }
+
+    function calculateCgpaMetrics() {
+      const bData = getBranchData();
+      let compPoints = 0, compCredits = 0;
+      let ongoingPoints = 0, ongoingCredits = 0;
+
+      bData.transcript.forEach(c => {
+        const gp = GRADE_SCALE[c.grade] ?? 0;
+        const cr = parseFloat(c.credits) || 0;
+        if (c.status === 'completed') {
+          compPoints += gp * cr;
+          compCredits += cr;
+        } else {
+          ongoingPoints += gp * cr;
+          ongoingCredits += cr;
+        }
+      });
+
+      const totalCredits = compCredits + ongoingCredits;
+      const completedCGPA = compCredits > 0 ? (compPoints / compCredits) : 0;
+      const currentSGPA = ongoingCredits > 0 ? (ongoingPoints / ongoingCredits) : 0;
+      const projectedCGPA = totalCredits > 0 ? ((compPoints + ongoingPoints) / totalCredits) : 0;
+
+      return { completedCGPA, compCredits, currentSGPA, ongoingCredits, projectedCGPA, totalCredits, delta: projectedCGPA - completedCGPA };
+    }
+
+    function renderCgpaTab() {
+      const branchCode = state.activeBranch;
+      const bData = getBranchData();
+      const m = calculateCgpaMetrics();
+
+      document.getElementById('cgpa-branch-pill').textContent = `${branchCode} Curriculum`;
+      document.getElementById('header-cgpa').textContent = m.projectedCGPA.toFixed(2);
+      document.getElementById('kpi-projected-cgpa').textContent = m.projectedCGPA.toFixed(2);
+      document.getElementById('kpi-current-sgpa').textContent = m.currentSGPA.toFixed(2);
+      document.getElementById('kpi-ongoing-credits').textContent = `${m.ongoingCredits} cr`;
+      document.getElementById('kpi-completed-cgpa').textContent = m.completedCGPA.toFixed(2);
+      document.getElementById('kpi-completed-credits').textContent = `${m.compCredits} cr`;
+      document.getElementById('kpi-total-credits').textContent = m.totalCredits;
+
+      const deltaEl = document.getElementById('kpi-cgpa-delta');
+      deltaEl.textContent = `${m.delta >= 0 ? '+' : ''}${m.delta.toFixed(2)}`;
+
+      const semesters = ['ALL', ...new Set(bData.transcript.map(c => c.sem))];
+      document.getElementById('semester-filter-pills').innerHTML = semesters.map(sem => {
+        const active = state.selectedSemFilter === sem;
+        return `<button onclick="setSemFilter('${sem}')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+          active ? 'btn-primary' : 'btn-secondary'
+        }">${sem === 'ALL' ? 'All Semesters' : sem}</button>`;
+      }).join('');
+
+      const filtered = state.selectedSemFilter === 'ALL'
+        ? bData.transcript
+        : bData.transcript.filter(c => c.sem === state.selectedSemFilter);
+
+      const gradeOptions = Object.keys(GRADE_SCALE);
+      document.getElementById('courses-table-body').innerHTML = filtered.map(c => {
+        const isOngoing = c.status === 'ongoing';
+        const inCatalog = bData.catalog.find(cat => cat.code === c.code);
+
+        return `
+          <tr class="table-row-hover transition-colors">
+            <td class="py-3.5 px-5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-mono font-bold text-[var(--text-primary)]">${c.code}</span>
+                ${inCatalog ? `<button onclick="jumpToCourseInPortal('${inCatalog.sem}', '${c.code}')" class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] hover:opacity-80">Live Cutoff ↗</button>` : ''}
+              </div>
+              <div class="text-xs text-[var(--text-secondary)] mt-0.5">${c.name}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-[var(--text-secondary)]">${c.sem}</td>
+            <td class="py-3.5 px-4 text-center font-mono font-semibold text-[var(--text-primary)]">${c.credits}</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                isOngoing ? 'bg-[var(--accent-copper-soft)] text-[var(--accent-copper)]' : 'bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]'
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${isOngoing ? 'bg-[var(--accent-copper)]' : 'bg-[var(--accent-teal)]'}"></span>
+                ${isOngoing ? 'Ongoing' : 'Completed'}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-mono text-[var(--text-secondary)]">${c.marks || '—'}</td>
+            <td class="py-3.5 px-4">
+              <select onchange="updateTranscriptGrade('${c.id}', this.value)" class="input-field rounded-lg px-2.5 py-1 font-mono text-xs font-bold ${
+                isOngoing ? 'text-[var(--accent-primary)] border-[var(--accent-primary)]' : ''
+              } cursor-pointer">
+                ${gradeOptions.map(g => `<option value="${g}" ${c.grade === g ? 'selected' : ''}>${g} (${GRADE_SCALE[g]})</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3.5 px-5 text-right space-x-1">
+              <button onclick="deleteTranscriptCourse('${c.id}')" class="p-1.5 text-[var(--text-muted)] hover:text-rose-500 rounded-lg hover:bg-rose-500/10 transition" title="Remove">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderSgpaTrajectorySvg();
+    }
+
+    function setSemFilter(sem) {
+      state.selectedSemFilter = sem;
+      renderCgpaTab();
+    }
+
+    function updateTranscriptGrade(id, newGrade) {
+      const course = getBranchData().transcript.find(c => c.id === id);
+      if (course) {
+        course.grade = newGrade;
+        persistState();
+        renderCgpaTab();
+        showToast(`Updated ${course.code} grade to ${newGrade}`);
+      }
+    }
+
+    function deleteTranscriptCourse(id) {
+      const bData = getBranchData();
+      bData.transcript = bData.transcript.filter(c => c.id !== id);
+      persistState();
+      renderCgpaTab();
+    }
+
+    function renderSgpaTrajectorySvg() {
+      const svg = document.getElementById('sgpa-trajectory-svg');
+      if (!svg) return;
+
+      const bData = getBranchData();
+      const semMap = {};
+      bData.transcript.forEach(c => {
+        if (!semMap[c.sem]) semMap[c.sem] = { points: 0, credits: 0, hasOngoing: false };
+        const gp = GRADE_SCALE[c.grade] ?? 0;
+        const cr = parseFloat(c.credits) || 0;
+        semMap[c.sem].points += gp * cr;
+        semMap[c.sem].credits += cr;
+        if (c.status === 'ongoing') semMap[c.sem].hasOngoing = true;
+      });
+
+      const sems = Object.keys(semMap).sort();
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? '#2E2D2A' : '#E6E2D8';
+      const labelColor = isDark ? '#A9A69E' : '#565263';
+      const valueColor = isDark ? '#F3F1EC' : '#1B1924';
+      const barCompleted = isDark ? '#4DB6A6' : '#2A7B6F';
+      const barOngoing = isDark ? '#8B7AC9' : '#5B4B8A';
+      const lineCgpa = isDark ? '#E08B5B' : '#C86D3B';
+
+      const W = 760, H = 220;
+      const padL = 44, padR = 28, padT = 28, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      if (sems.length === 0) {
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="${labelColor}" font-size="12">No courses in simulator.</text>`;
+        return;
+      }
+
+      const yScale = (val) => padT + plotH - (Math.min(10, Math.max(0, val)) / 10) * plotH;
+      const gridLines = [6.0, 8.0, 10.0].map(val => {
+        const y = yScale(val);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-width="1" stroke-dasharray="3 3" />
+          <text x="${padL - 8}" y="${y + 3.5}" text-anchor="end" fill="${labelColor}" font-family="JetBrains Mono, monospace" font-size="10">${val.toFixed(1)}</text>
+        `;
+      }).join('');
+
+      let cumPoints = 0, cumCredits = 0;
+      const slotW = plotW / sems.length;
+      const barW = Math.min(54, slotW * 0.44);
+      const points = [];
+
+      const barsMarkup = sems.map((sem, idx) => {
+        const d = semMap[sem];
+        const sgpa = d.credits > 0 ? (d.points / d.credits) : 0;
+        cumPoints += d.points;
+        cumCredits += d.credits;
+        const cgpa = cumCredits > 0 ? (cumPoints / cumCredits) : 0;
+
+        const cx = padL + slotW * idx + slotW / 2;
+        const bx = cx - barW / 2;
+        const by = yScale(sgpa);
+        const bh = Math.max(6, (padT + plotH) - by);
+        const fill = d.hasOngoing ? barOngoing : barCompleted;
+        points.push({ cx, cy: yScale(cgpa) });
+
+        return `
+          <g>
+            <rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="6" fill="${fill}" opacity="0.88" />
+            <text x="${cx}" y="${by - 7}" text-anchor="middle" fill="${valueColor}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">${sgpa.toFixed(2)}</text>
+            <text x="${cx}" y="${padT + plotH + 18}" text-anchor="middle" fill="${labelColor}" font-size="11" font-weight="600">${sem}${d.hasOngoing ? ' (Live)' : ''}</text>
+          </g>
+        `;
+      }).join('');
+
+      const polyCoords = points.map(p => `${p.cx},${p.cy}`).join(' ');
+      const lineMarkup = points.length > 1
+        ? `<polyline fill="none" stroke="${lineCgpa}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyCoords}" />`
+        : '';
+      const nodesMarkup = points.map(p => `<circle cx="${p.cx}" cy="${p.cy}" r="4.5" fill="${lineCgpa}" stroke="${isDark ? '#1E1E1C' : '#FFFFFF'}" stroke-width="2" />`).join('');
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="${gridColor}" stroke-width="1.5" />
+        ${gridLines}
+        ${barsMarkup}
+        ${lineMarkup}
+        ${nodesMarkup}
+      `;
+    }
+
+    function openAddCourseModal() {
+      document.getElementById('course-modal').classList.remove('hidden');
+      document.getElementById('course-modal').classList.add('flex');
+    }
+
+    function closeAddCourseModal() {
+      document.getElementById('course-modal').classList.add('hidden');
+      document.getElementById('course-modal').classList.remove('flex');
+    }
+
+    function saveStudentCourse(e) {
+      e.preventDefault();
+      const bData = getBranchData();
+      bData.transcript.push({
+        id: 'tr_' + Date.now(),
+        code: document.getElementById('form-course-code').value.trim().toUpperCase(),
+        name: document.getElementById('form-course-name').value.trim(),
+        sem: document.getElementById('form-course-sem').value,
+        credits: parseFloat(document.getElementById('form-course-credits').value),
+        status: document.getElementById('form-course-status').value,
+        grade: document.getElementById('form-course-grade').value,
+        marks: document.getElementById('form-course-marks').value.trim()
+      });
+      persistState();
+      closeAddCourseModal();
+      renderCgpaTab();
+      showToast('Course added to CGPA simulator');
+    }
+
+    // -------------------- TAB 4: SENIOR PLAYBOOKS --------------------
+    function renderSeniorTipsTab() {
+      const branchCode = state.activeBranch;
+      const bData = getBranchData();
+      document.getElementById('seniors-branch-pill').textContent = `${branchCode} Seniors`;
+
+      const filterSelect = document.getElementById('tips-course-filter');
+      const formSelect = document.getElementById('tip-form-course');
+      const prevFilter = bData.catalog.some(c => c.code === filterSelect.value) ? filterSelect.value : 'ALL';
+
+      const options = bData.catalog.map(c => `<option value="${c.code}">${c.code} — ${c.name}</option>`).join('');
+      filterSelect.innerHTML = `<option value="ALL">All ${branchCode} Courses (${bData.tips.length})</option>` + options;
+      filterSelect.value = prevFilter;
+      formSelect.innerHTML = options;
+
+      renderSeniorTips();
+    }
+
+    function renderSeniorTips() {
+      const bData = getBranchData();
+      const filter = document.getElementById('tips-course-filter').value;
+      const tips = filter === 'ALL' ? bData.tips : bData.tips.filter(t => t.courseCode === filter);
+
+      document.getElementById('tips-count-badge').textContent = `${tips.length} Playbook${tips.length === 1 ? '' : 's'}`;
+      const listEl = document.getElementById('senior-tips-list');
+
+      if (tips.length === 0) {
+        listEl.innerHTML = `<div class="surface-card rounded-2xl p-8 text-center text-[var(--text-muted)] text-sm">No playbooks posted for this course yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = tips.map(tip => {
+        const courseObj = bData.catalog.find(c => c.code === tip.courseCode);
+        const courseTitle = courseObj ? courseObj.name : tip.courseCode;
+
+        return `
+          <article class="surface-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono px-2.5 py-0.5 rounded-md bg-[var(--accent-primary)] text-white text-xs font-bold">${tip.courseCode}</span>
+                <span class="font-semibold text-[var(--text-primary)] text-sm">${courseTitle}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-medium surface-subtle text-[var(--text-secondary)]">${tip.tag}</span>
+                <span class="font-mono px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">Grade: ${tip.grade}</span>
+              </div>
+            </div>
+            <p class="text-sm text-[var(--text-primary)]/90 leading-relaxed">${tip.text}</p>
+            <div class="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs text-[var(--text-muted)]">
+              <div class="flex items-center gap-3">
+                <span class="font-medium text-[var(--text-secondary)]">${tip.author}</span>
+                <span>•</span>
+                <span>Difficulty: <strong class="font-mono text-[var(--text-primary)]">${tip.difficulty}/5</strong></span>
+              </div>
+              <button onclick="upvoteTip('${tip.id}')" class="btn-secondary inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-xs font-medium">
+                <span>▲ Helpful</span>
+                <span>(${tip.upvotes})</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function upvoteTip(id) {
+      const tip = getBranchData().tips.find(t => t.id === id);
+      if (tip) {
+        tip.upvotes++;
+        persistState();
+        renderSeniorTips();
+      }
+    }
+
+    function submitSeniorTip(e) {
+      e.preventDefault();
+      const bData = getBranchData();
+      bData.tips.unshift({
+        id: 'tip_' + Date.now(),
+        courseCode: document.getElementById('tip-form-course').value,
+        author: document.getElementById('tip-form-author').value.trim(),
+        grade: document.getElementById('tip-form-grade').value,
+        tag: document.getElementById('tip-form-tag').value,
+        difficulty: parseInt(document.getElementById('tip-form-difficulty').value),
+        upvotes: 1,
+        text: document.getElementById('tip-form-text').value.trim()
+      });
+      persistState();
+      document.getElementById('tip-form-text').value = '';
+      renderSeniorTipsTab();
+      showToast(`Published ${state.activeBranch} senior playbook`);
+    }
+
+    function resetBranchPortalData() {
+      const fresh = buildBranchPortalData();
+      state.branches[state.activeBranch] = fresh[state.activeBranch];
+      state.previousCutoffsSnapshot = null;
+      persistState();
+      changeBranch(state.activeBranch);
+      showToast(`Reset ${state.activeBranch} portal data to defaults`);
+    }
+
+    // -------------------- INITIALIZE --------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      syncThemeUI();
+      const globalSel = document.getElementById('global-branch-select');
+      if (globalSel) globalSel.value = state.activeBranch;
+      const meta = BRANCH_META[state.activeBranch];
+      document.getElementById('footer-branch-summary').textContent = `Live Student Marks & 3-Year Cutoff Portal (${meta.fullName})`;
+
+      initPortalControls();
+      renderArchiveTab();
+      renderCgpaTab();
+      renderSeniorTipsTab();
+    });
+  </script>
+</body>
+</html>
