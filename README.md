@@ -24,7 +24,7 @@ In university relative grading systems, raw scores rarely tell the full story. A
 * **Historical Benchmarks:** Browse `2023`, `2024`, `2025`, 3-year rolling averages, and **Live 2026** cohort estimates across `Sem 1` through `Sem 6` for every branch.
 
 ### 4. Interactive "What-If" CGPA & SGPA Simulator + Senior Playbooks
-* **Trajectory Modeling:** Test different target grades across ongoing courses to see immediate impacts on your **Current Sem SGPA** and **Cumulative CGPA**, backed by branch-specific exam tips from seniors.
+* **Trajectory Modeling:** Test different target grades across ongoing courses to see immediate impacts on your **Current Sem SGPA** and **Cumulative CGPA**, backed by branch-specific exam tips from seniors under the senior playbooks feature.
 
 ---
 
