@@ -27,12 +27,3 @@ In university relative grading systems, raw scores rarely tell the full story. A
 * **Trajectory Modeling:** Test different target grades across ongoing courses to see immediate impacts on your **Current Sem SGPA** and **Cumulative CGPA**, backed by branch-specific exam tips from seniors under the senior playbooks feature.
 
 ---
-
-## Quick Start
-
-1. **Live Web Access:** Open `https://<your-username>.github.io/sigmagrade/` in any desktop or mobile browser.
-2. **Run Locally:**
-   ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/sigmagrade.git
-   cd sigmagrade
-   open index.html
